@@ -1,0 +1,379 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>TapLab · Star Tap Changer · V22 Rotating Knob</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:#edf2f7;color:#18334a;font-family:Inter,"Segoe UI",Arial,sans-serif}
+.page{max-width:1690px;margin:0 auto;padding:18px 20px 26px}
+svg{display:block;width:100%;height:auto;background:#f5f8fb;border:1px solid #d7e1ea;border-radius:17px;box-shadow:0 12px 42px rgba(20,49,75,.08)}
+.review-bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:13px 6px 0;color:#526b80;font-size:12px}
+.review-bar b{color:#234660}
+@media(max-width:850px){.page{min-width:870px;padding:10px}body{overflow-x:auto}}
+@media print{.page{max-width:100%;padding:0}svg{border:0;box-shadow:none}.review-bar{display:none}}
+</style>
+<style>
+.controls{display:flex;align-items:center;gap:9px;padding:12px 16px;margin-bottom:12px;border:1px solid #d7e1ea;border-radius:13px;background:#fff;box-shadow:0 3px 14px #163c5b0a;flex-wrap:wrap}
+.controls button{cursor:pointer;border:1px solid #cbd8e2;border-radius:7px;background:#fff;color:#213d56;padding:9px 12px;font-weight:750;font:inherit;font-size:13px}
+.controls button:hover:not(:disabled){background:#eaf1f7}.controls button:disabled{opacity:.4;cursor:not-allowed}
+.controls .positions{display:inline-flex;gap:5px}.controls .positions button{min-width:43px;font-weight:800;font-size:15px}
+.controls .positions button[aria-pressed=true]{background:#194d78;border-color:#194d78;color:#fff}
+.controls .play{background:#163b5a;color:white;border-color:#163b5a;min-width:112px}
+.controls .play:hover:not(:disabled){background:#26577e}
+.controls .spacer{flex:1}.controls label{font-size:12px;color:#4f6173;font-weight:650;display:flex;gap:7px;align-items:center;cursor:pointer}
+.controls input{width:16px;height:16px;accent-color:#194d78}.controls .pill{background:#e8f4ed;color:#19683e;border-radius:99px;padding:6px 10px;font-size:11px;font-weight:750;white-space:nowrap}.controls .pill.locked{background:#fdeceb;color:#a13b3b}
+.controls button:focus-visible{outline:2px solid #2167ae;outline-offset:2px}
+#tapDiagram [data-kind]{transition:stroke .18s,stroke-width .18s,fill .18s}
+#tapDiagram [data-tap-hit]:focus-visible{stroke:#1b6cb7;stroke-width:2px;outline:none}
+#tapDiagram #knobRotor{pointer-events:none}
+.review-bar{line-height:1.5}
+@media(max-width:850px){.controls{min-width:840px}.controls .spacer{display:none}}
+@media(prefers-reduced-motion:reduce){#tapDiagram [data-kind]{transition:none}}
+</style></head><body><main class="page">
+<section class="controls" aria-label="Off-circuit tap changer controls">
+  <span style="font-size:11px;font-weight:850;color:#546a7b;letter-spacing:.5px">TAP</span>
+  <div class="positions" role="group" aria-label="Select a tap position">
+    <button type="button" data-tap-button="1">1</button><button type="button" data-tap-button="2">2</button><button type="button" data-tap-button="3">3</button><button type="button" data-tap-button="4">4</button><button type="button" data-tap-button="5">5</button>
+  </div>
+  <button id="previous" type="button">← Previous</button><button id="play" type="button" class="play">▶ Animate</button><button id="next" type="button">Next →</button>
+  <div class="spacer"></div>
+  <label><input type="checkbox" id="energized"/> Simulate energized</label>
+  <span class="pill" id="safetyStatus" role="status">ISOLATED · safe to move in simulation</span>
+  <button type="button" id="exportSvg">Export SVG</button>
+</section>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 925" role="img" aria-labelledby="heading desc" id="tapDiagram" aria-label="Star tap changer with movable three-phase selector; initial position three">
+<title id="heading">Star tap changer - drawing review</title><desc id="desc">Physical winding with five tap connections ascending in height from 1 to 5, where tap 5 is the actual final winding end, and Start lead S emerging from behind the cylinder, hidden by the winding face, a three-phase Star contact bank with common neutral N and an adjustable knob illustration, and an unrolled conductor with ordered taps 1 to 5 on its far right. The three linked selectors and the knob rotate to the chosen tap position.</desc>
+<defs>
+<linearGradient id="headg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f9fbfd"/><stop offset="1" stop-color="#f1f5fa"/></linearGradient>
+<linearGradient id="navy" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#102a43"/><stop offset="1" stop-color="#193c5c"/></linearGradient>
+<linearGradient id="coilSurface" x1="0%" x2="100%" y1="0%" y2="0%"><stop offset="0%" stop-color="#e8ebee"/><stop offset="8%" stop-color="#fafbfc"/><stop offset="28%" stop-color="#ffffff"/><stop offset="62%" stop-color="#ffffff"/><stop offset="91%" stop-color="#f2f4f6"/><stop offset="100%" stop-color="#e4e8ec"/></linearGradient>
+<linearGradient id="coilTop" x1="0%" x2="0%" y1="0%" y2="100%"><stop offset="0%" stop-color="#e9edf0"/><stop offset="60%" stop-color="#fafbfd"/><stop offset="100%" stop-color="#ffffff"/></linearGradient>
+<radialGradient id="knob" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#4e555d"/><stop offset=".65" stop-color="#15191d"/><stop offset="1" stop-color="#050709"/></radialGradient>
+<filter id="shadow" x="-30%" y="-30%" width="160%" height="180%"><feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#304459" flood-opacity=".10"/></filter>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#12171d"/></marker>
+</defs>
+<rect x="0" y="0" width="1600" height="925" rx="0" fill="#f5f8fb" stroke="none" stroke-width="1"/>
+<rect x="16" y="12" width="1568" height="70" rx="16" fill="url(#navy)"/>
+<rect x="38" y="30" width="62" height="34" rx="7" fill="#ffffff" fill-opacity=".14" stroke="#ffffff" stroke-opacity=".30" stroke-width="1"/>
+<text x="69" y="53" text-anchor="middle" font-size="17" font-weight="800" fill="#ffffff">Y / N</text>
+<text x="119" y="53" text-anchor="start" font-size="28" font-weight="800" fill="#ffffff">STAR TAP CHANGER</text>
+<line x1="1199" y1="26" x2="1199" y2="70" stroke="#ffffff" stroke-opacity=".24" stroke-width="1"/>
+<text x="1225" y="41" text-anchor="start" font-size="12" font-weight="700" fill="#c3d7e9">INTERACTIVE SELECTOR</text>
+<text x="1225" y="62" text-anchor="start" font-size="17" font-weight="800" fill="#ffffff" id="svgStatus">LIVE / POSITION 03</text>
+<rect x="17" y="104" width="496" height="783" rx="18" fill="#ffffff" stroke="#d3dfe9" stroke-width="1.5"/>
+<rect x="532" y="104" width="1051" height="451" rx="18" fill="#ffffff" stroke="#d3dfe9" stroke-width="1.5"/>
+<rect x="532" y="575" width="1051" height="312" rx="18" fill="#ffffff" stroke="#d3dfe9" stroke-width="1.5"/>
+<rect x="18" y="105" width="494" height="73" rx="17" fill="#f4f7fb" stroke="none" stroke-width="1"/>
+<rect x="34" y="119" width="44" height="43" rx="9" fill="#20597f" stroke="none" stroke-width="1"/>
+<text x="56" y="148" text-anchor="middle" font-size="21" font-weight="850" fill="white">01</text>
+<text x="92" y="136" text-anchor="start" font-size="21" font-weight="850" fill="#18344e">PHYSICAL WINDING</text>
+<text x="92" y="162" text-anchor="start" font-size="13" font-weight="460" fill="#62778b">Six top exits: S + five taps · one-turn pitch</text>
+<rect x="533" y="105" width="1049" height="73" rx="17" fill="#f4f7fb" stroke="none" stroke-width="1"/>
+<rect x="549" y="119" width="44" height="43" rx="9" fill="#20597f" stroke="none" stroke-width="1"/>
+<text x="571" y="148" text-anchor="middle" font-size="21" font-weight="850" fill="white">02</text>
+<text x="607" y="136" text-anchor="start" font-size="21" font-weight="850" fill="#18344e">THREE-PHASE STAR COMMUTATOR</text>
+<text x="607" y="162" text-anchor="start" font-size="13" font-weight="460" fill="#62778b">One shaft · three synchronized contact banks</text>
+<rect x="533" y="576" width="1049" height="73" rx="17" fill="#f4f7fb" stroke="none" stroke-width="1"/>
+<rect x="549" y="590" width="44" height="43" rx="9" fill="#20597f" stroke="none" stroke-width="1"/>
+<text x="571" y="619" text-anchor="middle" font-size="21" font-weight="850" fill="white">03</text>
+<text x="607" y="607" text-anchor="start" font-size="21" font-weight="850" fill="#18344e">SAME WINDING — UNROLLED</text>
+<text x="607" y="633" text-anchor="start" font-size="13" font-weight="460" fill="#62778b">One continuous conductor · tap 5 terminates the winding</text>
+<text x="249" y="219" text-anchor="middle" font-size="17" font-weight="800" fill="#101216">TAP LEADS / 1—5</text>
+<path d="M 110 232 V 222 H 383 V 232" stroke="#303941" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<!-- Physical Start (S) is the sixth upper lead. Its continuation runs BEHIND the drum. -->
+<path d="M 418 264 V 315 Q 418 345 450 345" stroke="#161b21" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none" id="physical-start-lead"/>
+<!-- Smooth cylinder outline: subtle side shading, elliptical rim and rounded foot. -->
+<path d="M66 307 L66 811 Q66 843 262 843 Q458 843 458 811 L458 307 Z" fill="url(#coilSurface)" stroke="none"/>
+<path d="M66 308 V811 Q66 843 262 843 Q458 843 458 811 V308" fill="none" stroke="#151a1d" stroke-width="3.1" stroke-linejoin="round"/>
+<ellipse cx="262" cy="307" rx="196" ry="26" fill="url(#coilTop)" stroke="#101216" stroke-width="3.1"/>
+<path d="M72 321 Q262 343 452 321" fill="none" stroke="#bdc5cb" stroke-width="1.1" opacity=".58"/>
+<!-- Winding ENDS at cable 5, exactly one visible pitch above tap 4.
+     The topmost conductor curve is physically terminated at the 5 connection. -->
+<path d="M72 388.2 Q186 412.2 300 407.4" stroke="#242a2e" stroke-width="2.1" stroke-linecap="round" fill="none" id="last-winding-turn"/>
+<path d="M72 409.8 Q262 449.8 452 409.8" stroke="#242a2e" stroke-width="1.75" stroke-linecap="round" fill="none"/>
+<path d="M72 431.4 Q262 471.4 452 431.4" stroke="#242a2e" stroke-width="1.75" stroke-linecap="round" fill="none"/>
+<path d="M72 453.0 Q262 493.0 452 453.0" stroke="#242a2e" stroke-width="1.75" stroke-linecap="round" fill="none"/>
+<path d="M72 474.6 Q262 514.6 452 474.6" stroke="#242a2e" stroke-width="1.75" stroke-linecap="round" fill="none"/>
+<path d="M72 496.2 Q262 536.2 452 496.2" stroke="#242a2e" stroke-width="1.75" stroke-linecap="round" fill="none"/>
+<path d="M72 517.8 Q262 557.8 452 517.8" stroke="#242a2e" stroke-width="1.75" stroke-linecap="round" fill="none"/>
+<path d="M72 539.4 Q262 579.4 452 539.4" stroke="#242a2e" stroke-width="1.75" stroke-linecap="round" fill="none"/>
+<path d="M72 561.0 Q262 601.0 452 561.0" stroke="#242a2e" stroke-width="1.75" stroke-linecap="round" fill="none"/>
+<path d="M72 582.6 Q262 622.6 452 582.6" stroke="#242a2e" stroke-width="1.75" stroke-linecap="round" fill="none"/>
+<path d="M72 604.2 Q262 644.2 452 604.2" stroke="#242a2e" stroke-width="1.75" stroke-linecap="round" fill="none"/>
+<path d="M72 625.8 Q262 665.8 452 625.8" stroke="#242a2e" stroke-width="1.75" stroke-linecap="round" fill="none"/>
+<path d="M72 647.4 Q262 687.4 452 647.4" stroke="#242a2e" stroke-width="1.75" stroke-linecap="round" fill="none"/>
+<path d="M72 669.0 Q262 709.0 452 669.0" stroke="#242a2e" stroke-width="1.75" stroke-linecap="round" fill="none"/>
+<path d="M72 690.6 Q262 730.6 452 690.6" stroke="#242a2e" stroke-width="1.75" stroke-linecap="round" fill="none"/>
+<path d="M72 712.2 Q262 752.2 452 712.2" stroke="#242a2e" stroke-width="1.75" stroke-linecap="round" fill="none"/>
+<path d="M72 733.8 Q262 773.8 452 733.8" stroke="#242a2e" stroke-width="1.75" stroke-linecap="round" fill="none"/>
+<path d="M72 755.4 Q262 795.4 452 755.4" stroke="#242a2e" stroke-width="1.75" stroke-linecap="round" fill="none"/>
+<path d="M72 777.0 Q262 817.0 452 777.0" stroke="#242a2e" stroke-width="1.75" stroke-linecap="round" fill="none"/>
+<path d="M72 798.6 Q262 838.6 452 798.6" stroke="#242a2e" stroke-width="1.75" stroke-linecap="round" fill="none"/>
+<path d="M71 809 Q262 846 453 809" fill="none" stroke="#343b40" stroke-width="1.65" opacity=".70"/>
+<path d="M73 816 Q262 851 451 816" fill="none" stroke="#111519" stroke-width="2.3"/>
+<!-- S rises at the back of the cylinder; the front surface masks the conductor. A tiny junction marks its winding turn. -->
+<circle cx="450" cy="345.4" r="2.8" fill="#161b21"/>
+<circle cx="418" cy="260" r="7.4" fill="white" stroke="#161b21" stroke-width="2.4"/>
+<text x="418" y="245" text-anchor="middle" font-size="21" font-weight="700" fill="#101216">S</text>
+<path d="M 118 264 V 458.44 Q 118 477.44 102 477.44 H 86" stroke="#303942" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none" id="physical-tap-1"/>
+<circle cx="118" cy="260" r="7.4" fill="white" stroke="#161b21" stroke-width="2.4"/>
+<text x="118" y="245" text-anchor="middle" font-size="21" font-weight="700" fill="#101216">1</text>
+<circle cx="86" cy="477.44" r="2.7" fill="#161b21" stroke="#161b21" stroke-width="0.8"/>
+<path d="M 178 264 V 445.20 Q 178 464.20 162 464.20 H 136" stroke="#303942" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none" id="physical-tap-2"/>
+<circle cx="178" cy="260" r="7.4" fill="white" stroke="#161b21" stroke-width="2.4"/>
+<text x="178" y="245" text-anchor="middle" font-size="21" font-weight="700" fill="#101216">2</text>
+<circle cx="136" cy="464.20" r="2.7" fill="#161b21" stroke="#161b21" stroke-width="0.8"/>
+<path d="M 238 264 V 429.20 Q 238 448.20 222 448.20 H 186" stroke="#303942" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none" id="physical-tap-3"/>
+<circle cx="238" cy="260" r="7.4" fill="white" stroke="#0b0e11" stroke-width="2.4"/>
+<text x="238" y="245" text-anchor="middle" font-size="21" font-weight="850" fill="#101216">3</text>
+<circle cx="186" cy="448.20" r="2.7" fill="#0b0e11" stroke="#0b0e11" stroke-width="0.8"/>
+<path d="M 298 264 V 410.48 Q 298 429.48 282 429.48 H 238" stroke="#303942" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none" id="physical-tap-4"/>
+<circle cx="298" cy="260" r="7.4" fill="white" stroke="#161b21" stroke-width="2.4"/>
+<text x="298" y="245" text-anchor="middle" font-size="21" font-weight="700" fill="#101216">4</text>
+<circle cx="238" cy="429.48" r="2.7" fill="#161b21" stroke="#161b21" stroke-width="0.8"/>
+<path d="M 358 264 V 388.4 Q 358 407.4 338 407.4 H 300" stroke="#303942" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none" id="physical-tap-5"/>
+<circle cx="358" cy="260" r="7.4" fill="white" stroke="#161b21" stroke-width="2.4"/>
+<text x="358" y="245" text-anchor="middle" font-size="21" font-weight="700" fill="#101216">5</text>
+<circle cx="300" cy="407.4" r="2.8" fill="#161b21" stroke="#161b21" stroke-width="0.8"/>
+<text x="263" y="866" text-anchor="middle" font-size="13" font-weight="600" fill="#566678">S behind drum  ·  1–5 in order  ·  5 is final end</text>
+<rect x="1320" y="175" width="226" height="129" rx="14" fill="#fbfcfd" stroke="#c9d3df" stroke-width="1.4"/>
+<text x="1340" y="194" text-anchor="start" font-size="13" font-weight="780" fill="#354658">SELECTOR KNOB</text>
+<path d="M 1374 257 A 47 47 0 0 1 1462 257" stroke="#262b31" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#arrow)"/>
+<path d="M 1460 263 A 47 47 0 0 1 1377 263" stroke="#262b31" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#arrow)"/>
+<circle cx="1418" cy="263" r="37" fill="#d9e0e7" stroke="#8d9ba9" stroke-width="2.2"/>
+<!-- Five fixed position index marks around the moving knob. -->
+<line x1="1380.41" y1="249.32" x2="1374.77" y2="247.27" stroke="#67798b" stroke-width="2.2" stroke-linecap="round"/>
+<line x1="1395.06" y1="230.23" x2="1391.62" y2="225.32" stroke="#67798b" stroke-width="2.2" stroke-linecap="round"/>
+<line x1="1418.00" y1="223.00" x2="1418.00" y2="217.00" stroke="#67798b" stroke-width="2.2" stroke-linecap="round"/>
+<line x1="1440.94" y1="230.23" x2="1444.38" y2="225.32" stroke="#67798b" stroke-width="2.2" stroke-linecap="round"/>
+<line x1="1455.59" y1="249.32" x2="1461.23" y2="247.27" stroke="#67798b" stroke-width="2.2" stroke-linecap="round"/>
+<!-- A visibly asymmetric rotor: marker, grip strokes, and light reflections rotate together. -->
+<g id="knobRotor" transform="rotate(0 1418 263)">
+  <circle cx="1418" cy="263" r="31" fill="url(#knob)" stroke="#242b31" stroke-width="2"/>
+  <circle cx="1418" cy="263" r="25" fill="none" stroke="#8f9ba5" stroke-width="1" opacity=".65"/>
+  <path d="M1418 232 L1424 247 L1418 243 L1412 247 Z" fill="#ffffff" stroke="#e6edf2" stroke-width=".7"/>
+  <line x1="1418" y1="244" x2="1418" y2="261" stroke="#f9fafc" stroke-width="4" stroke-linecap="round" id="knobPointer"/>
+  <path d="M1403 275 L1409 281 M1410 278 L1416 284" fill="none" stroke="#b2bcc4" stroke-width="1.6" opacity=".78" stroke-linecap="round"/>
+  <circle cx="1432" cy="275" r="2.7" fill="#edf3f7" opacity=".9"/>
+  <circle cx="1418" cy="263" r="4.8" fill="#718392" stroke="#d6e0e8" stroke-width="1"/>
+</g>
+<rect x="1480" y="227" width="48" height="56" rx="9" fill="white" stroke="#c8d2dd" stroke-width="1.2"/>
+<text x="1504" y="220" text-anchor="middle" font-size="11" font-weight="750" fill="#4e5f6f">POS.</text>
+<text x="1504" y="267" text-anchor="middle" font-size="31" font-weight="850" fill="#101216" id="knobPosition">3</text>
+<text x="986" y="231" text-anchor="middle" font-size="12" font-weight="780" letter-spacing="1.0" fill="#586f83">THREE LINKED SELECTORS</text>
+<line x1="872" y1="242" x2="1100" y2="242" stroke="#101216" stroke-width="2" stroke-linecap="round" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<text x="578" y="324" text-anchor="start" font-size="30" font-weight="800" fill="#101216">N</text>
+<circle cx="620" cy="316" r="8" fill="white" stroke="#101216" stroke-width="2.5"/>
+<line x1="628" y1="316" x2="1510" y2="316" stroke="#101216" stroke-width="5" stroke-linecap="round"/>
+<rect x="777" y="307" width="18" height="18" rx="4" fill="#101216" stroke="#101216" stroke-width="1"/>
+<rect x="698" y="368" width="176" height="17" rx="5" fill="#f7f9fb" stroke="#bdc9d5" stroke-width="1.5"/>
+<line x1="714" y1="384" x2="714" y2="433" stroke="#a0abb5" stroke-width="1.7" stroke-linecap="round" data-bank="A" data-tap="1" data-kind="lead"/>
+<circle cx="714" cy="377" r="7.2" fill="white" stroke="#95a1ae" stroke-width="2" data-bank="A" data-tap="1" data-kind="contact"/>
+<text x="714" y="458" text-anchor="middle" font-size="17" font-weight="550" fill="#728294" data-bank="A" data-tap="1" data-kind="number">1</text>
+<line x1="750" y1="384" x2="750" y2="433" stroke="#a0abb5" stroke-width="1.7" stroke-linecap="round" data-bank="A" data-tap="2" data-kind="lead"/>
+<circle cx="750" cy="377" r="7.2" fill="white" stroke="#95a1ae" stroke-width="2" data-bank="A" data-tap="2" data-kind="contact"/>
+<text x="750" y="458" text-anchor="middle" font-size="17" font-weight="550" fill="#728294" data-bank="A" data-tap="2" data-kind="number">2</text>
+<line x1="786" y1="384" x2="786" y2="433" stroke="#a0abb5" stroke-width="1.7" stroke-linecap="round" data-bank="A" data-tap="3" data-kind="lead"/>
+<circle cx="786" cy="377" r="7.2" fill="white" stroke="#95a1ae" stroke-width="2" data-bank="A" data-tap="3" data-kind="contact"/>
+<text x="786" y="458" text-anchor="middle" font-size="17" font-weight="550" fill="#728294" data-bank="A" data-tap="3" data-kind="number">3</text>
+<line x1="822" y1="384" x2="822" y2="433" stroke="#a0abb5" stroke-width="1.7" stroke-linecap="round" data-bank="A" data-tap="4" data-kind="lead"/>
+<circle cx="822" cy="377" r="7.2" fill="white" stroke="#95a1ae" stroke-width="2" data-bank="A" data-tap="4" data-kind="contact"/>
+<text x="822" y="458" text-anchor="middle" font-size="17" font-weight="550" fill="#728294" data-bank="A" data-tap="4" data-kind="number">4</text>
+<line x1="858" y1="384" x2="858" y2="433" stroke="#a0abb5" stroke-width="1.7" stroke-linecap="round" data-bank="A" data-tap="5" data-kind="lead"/>
+<circle cx="858" cy="377" r="7.2" fill="white" stroke="#95a1ae" stroke-width="2" data-bank="A" data-tap="5" data-kind="contact"/>
+<text x="858" y="458" text-anchor="middle" font-size="17" font-weight="550" fill="#728294" data-bank="A" data-tap="5" data-kind="number">5</text>
+<rect x="728" y="473" width="116" height="29" rx="11" fill="#e9f2f8" stroke="none" stroke-width="1"/>
+<text x="786" y="494" text-anchor="middle" font-size="15" font-weight="810" fill="#20597f">PHASE A</text>
+<circle cx="672" cy="385" r="5.9" fill="white" stroke="#101216" stroke-width="2"/>
+<line x1="672" y1="390" x2="672" y2="461" stroke="#101216" stroke-width="2.4" stroke-linecap="round" marker-end="url(#arrow)"/>
+<text x="672" y="479" text-anchor="middle" font-size="17" font-weight="850" fill="#101216">SA</text>
+<text x="672" y="495" text-anchor="middle" font-size="11" font-weight="540" fill="#5c6e82">to A</text>
+<rect x="1041" y="307" width="18" height="18" rx="4" fill="#101216" stroke="#101216" stroke-width="1"/>
+<rect x="962" y="368" width="176" height="17" rx="5" fill="#f7f9fb" stroke="#bdc9d5" stroke-width="1.5"/>
+<line x1="978" y1="384" x2="978" y2="433" stroke="#a0abb5" stroke-width="1.7" stroke-linecap="round" data-bank="B" data-tap="1" data-kind="lead"/>
+<circle cx="978" cy="377" r="7.2" fill="white" stroke="#95a1ae" stroke-width="2" data-bank="B" data-tap="1" data-kind="contact"/>
+<text x="978" y="458" text-anchor="middle" font-size="17" font-weight="550" fill="#728294" data-bank="B" data-tap="1" data-kind="number">1</text>
+<line x1="1014" y1="384" x2="1014" y2="433" stroke="#a0abb5" stroke-width="1.7" stroke-linecap="round" data-bank="B" data-tap="2" data-kind="lead"/>
+<circle cx="1014" cy="377" r="7.2" fill="white" stroke="#95a1ae" stroke-width="2" data-bank="B" data-tap="2" data-kind="contact"/>
+<text x="1014" y="458" text-anchor="middle" font-size="17" font-weight="550" fill="#728294" data-bank="B" data-tap="2" data-kind="number">2</text>
+<line x1="1050" y1="384" x2="1050" y2="433" stroke="#a0abb5" stroke-width="1.7" stroke-linecap="round" data-bank="B" data-tap="3" data-kind="lead"/>
+<circle cx="1050" cy="377" r="7.2" fill="white" stroke="#95a1ae" stroke-width="2" data-bank="B" data-tap="3" data-kind="contact"/>
+<text x="1050" y="458" text-anchor="middle" font-size="17" font-weight="550" fill="#728294" data-bank="B" data-tap="3" data-kind="number">3</text>
+<line x1="1086" y1="384" x2="1086" y2="433" stroke="#a0abb5" stroke-width="1.7" stroke-linecap="round" data-bank="B" data-tap="4" data-kind="lead"/>
+<circle cx="1086" cy="377" r="7.2" fill="white" stroke="#95a1ae" stroke-width="2" data-bank="B" data-tap="4" data-kind="contact"/>
+<text x="1086" y="458" text-anchor="middle" font-size="17" font-weight="550" fill="#728294" data-bank="B" data-tap="4" data-kind="number">4</text>
+<line x1="1122" y1="384" x2="1122" y2="433" stroke="#a0abb5" stroke-width="1.7" stroke-linecap="round" data-bank="B" data-tap="5" data-kind="lead"/>
+<circle cx="1122" cy="377" r="7.2" fill="white" stroke="#95a1ae" stroke-width="2" data-bank="B" data-tap="5" data-kind="contact"/>
+<text x="1122" y="458" text-anchor="middle" font-size="17" font-weight="550" fill="#728294" data-bank="B" data-tap="5" data-kind="number">5</text>
+<rect x="992" y="473" width="116" height="29" rx="11" fill="#e9f2f8" stroke="none" stroke-width="1"/>
+<text x="1050" y="494" text-anchor="middle" font-size="15" font-weight="810" fill="#20597f">PHASE B</text>
+<circle cx="936" cy="385" r="5.9" fill="white" stroke="#101216" stroke-width="2"/>
+<line x1="936" y1="390" x2="936" y2="461" stroke="#101216" stroke-width="2.4" stroke-linecap="round" marker-end="url(#arrow)"/>
+<text x="936" y="479" text-anchor="middle" font-size="17" font-weight="850" fill="#101216">SB</text>
+<text x="936" y="495" text-anchor="middle" font-size="11" font-weight="540" fill="#5c6e82">to B</text>
+<rect x="1295" y="307" width="18" height="18" rx="4" fill="#101216" stroke="#101216" stroke-width="1"/>
+<rect x="1216" y="368" width="176" height="17" rx="5" fill="#f7f9fb" stroke="#bdc9d5" stroke-width="1.5"/>
+<line x1="1232" y1="384" x2="1232" y2="433" stroke="#a0abb5" stroke-width="1.7" stroke-linecap="round" data-bank="C" data-tap="1" data-kind="lead"/>
+<circle cx="1232" cy="377" r="7.2" fill="white" stroke="#95a1ae" stroke-width="2" data-bank="C" data-tap="1" data-kind="contact"/>
+<text x="1232" y="458" text-anchor="middle" font-size="17" font-weight="550" fill="#728294" data-bank="C" data-tap="1" data-kind="number">1</text>
+<line x1="1268" y1="384" x2="1268" y2="433" stroke="#a0abb5" stroke-width="1.7" stroke-linecap="round" data-bank="C" data-tap="2" data-kind="lead"/>
+<circle cx="1268" cy="377" r="7.2" fill="white" stroke="#95a1ae" stroke-width="2" data-bank="C" data-tap="2" data-kind="contact"/>
+<text x="1268" y="458" text-anchor="middle" font-size="17" font-weight="550" fill="#728294" data-bank="C" data-tap="2" data-kind="number">2</text>
+<line x1="1304" y1="384" x2="1304" y2="433" stroke="#a0abb5" stroke-width="1.7" stroke-linecap="round" data-bank="C" data-tap="3" data-kind="lead"/>
+<circle cx="1304" cy="377" r="7.2" fill="white" stroke="#95a1ae" stroke-width="2" data-bank="C" data-tap="3" data-kind="contact"/>
+<text x="1304" y="458" text-anchor="middle" font-size="17" font-weight="550" fill="#728294" data-bank="C" data-tap="3" data-kind="number">3</text>
+<line x1="1340" y1="384" x2="1340" y2="433" stroke="#a0abb5" stroke-width="1.7" stroke-linecap="round" data-bank="C" data-tap="4" data-kind="lead"/>
+<circle cx="1340" cy="377" r="7.2" fill="white" stroke="#95a1ae" stroke-width="2" data-bank="C" data-tap="4" data-kind="contact"/>
+<text x="1340" y="458" text-anchor="middle" font-size="17" font-weight="550" fill="#728294" data-bank="C" data-tap="4" data-kind="number">4</text>
+<line x1="1376" y1="384" x2="1376" y2="433" stroke="#a0abb5" stroke-width="1.7" stroke-linecap="round" data-bank="C" data-tap="5" data-kind="lead"/>
+<circle cx="1376" cy="377" r="7.2" fill="white" stroke="#95a1ae" stroke-width="2" data-bank="C" data-tap="5" data-kind="contact"/>
+<text x="1376" y="458" text-anchor="middle" font-size="17" font-weight="550" fill="#728294" data-bank="C" data-tap="5" data-kind="number">5</text>
+<rect x="1246" y="473" width="116" height="29" rx="11" fill="#e9f2f8" stroke="none" stroke-width="1"/>
+<text x="1304" y="494" text-anchor="middle" font-size="15" font-weight="810" fill="#20597f">PHASE C</text>
+<circle cx="1190" cy="385" r="5.9" fill="white" stroke="#101216" stroke-width="2"/>
+<line x1="1190" y1="390" x2="1190" y2="461" stroke="#101216" stroke-width="2.4" stroke-linecap="round" marker-end="url(#arrow)"/>
+<text x="1190" y="479" text-anchor="middle" font-size="17" font-weight="850" fill="#101216">SC</text>
+<text x="1190" y="495" text-anchor="middle" font-size="11" font-weight="540" fill="#5c6e82">to C</text>
+<text x="969" y="533" text-anchor="middle" font-size="13" font-weight="650" fill="#475e72">Fixed S ends to bushings   |   Selected tap ends to common N</text>
+<text x="606" y="742" text-anchor="start" font-size="21" font-weight="800" fill="#101216">Start (S)</text>
+<circle cx="613" cy="793" r="8" fill="white" stroke="#101216" stroke-width="2.5"/>
+<line x1="613" y1="786" x2="613" y2="762" stroke="#101216" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M 622 793 H 1476" stroke="#101216" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<line x1="760" y1="793" x2="760" y2="783" stroke="#475462" stroke-width="2" stroke-linecap="round"/>
+<line x1="890" y1="793" x2="890" y2="783" stroke="#475462" stroke-width="2" stroke-linecap="round"/>
+<line x1="1018" y1="793" x2="1018" y2="783" stroke="#475462" stroke-width="2" stroke-linecap="round"/>
+<line x1="1138" y1="793" x2="1138" y2="783" stroke="#475462" stroke-width="2" stroke-linecap="round"/>
+<path d="M 1224 793 Q 1245 793 1245 766 V 730" stroke="#303942" stroke-width="3.7" stroke-linecap="round" stroke-linejoin="round" fill="none" id="linear-tap-1"/>
+<circle cx="1245" cy="725" r="7.7" fill="white" stroke="#101216" stroke-width="2.2"/>
+<text x="1245" y="708" text-anchor="middle" font-size="21" font-weight="730" fill="#101216">1</text>
+<path d="M 1287 793 Q 1308 793 1308 766 V 730" stroke="#303942" stroke-width="3.7" stroke-linecap="round" stroke-linejoin="round" fill="none" id="linear-tap-2"/>
+<circle cx="1308" cy="725" r="7.7" fill="white" stroke="#101216" stroke-width="2.2"/>
+<text x="1308" y="708" text-anchor="middle" font-size="21" font-weight="730" fill="#101216">2</text>
+<path d="M 1350 793 Q 1371 793 1371 766 V 730" stroke="#303942" stroke-width="3.7" stroke-linecap="round" stroke-linejoin="round" fill="none" id="linear-tap-3"/>
+<circle cx="1371" cy="725" r="7.7" fill="white" stroke="#101216" stroke-width="2.2"/>
+<text x="1371" y="708" text-anchor="middle" font-size="21" font-weight="850" fill="#101216">3</text>
+<path d="M 1413 793 Q 1434 793 1434 766 V 730" stroke="#303942" stroke-width="3.7" stroke-linecap="round" stroke-linejoin="round" fill="none" id="linear-tap-4"/>
+<circle cx="1434" cy="725" r="7.7" fill="white" stroke="#101216" stroke-width="2.2"/>
+<text x="1434" y="708" text-anchor="middle" font-size="21" font-weight="730" fill="#101216">4</text>
+<path d="M 1476 793 Q 1497 793 1497 766 V 730" stroke="#303942" stroke-width="3.7" stroke-linecap="round" stroke-linejoin="round" fill="none" id="linear-tap-5"/>
+<circle cx="1497" cy="725" r="7.7" fill="white" stroke="#101216" stroke-width="2.2"/>
+<text x="1497" y="708" text-anchor="middle" font-size="21" font-weight="730" fill="#101216">5</text>
+<text x="1100" y="852" text-anchor="middle" font-size="13" font-weight="590" fill="#5b6e82" id="sequenceStatus">S  —  1  —  2  —  3  —  4  —  5 (END)</text>
+<line x1="28" y1="898" x2="1572" y2="898" stroke="#d4e0ea" stroke-width="1"/>
+<text x="36" y="913" text-anchor="start" font-size="11" font-weight="700" fill="#5e748a">TAPLAB / STAR  ·  SINGLE-WINDING REFERENCE</text>
+<text x="1560" y="913" text-anchor="end" font-size="11" font-weight="550" fill="#5e748a">Animated conceptual switch — verify manufacturer contact diagram</text>
+<g id="selectorWipers"><path id="wiper-A" d="M 786 317 V 346 H 786 V 370" fill="none" stroke="#11151a" stroke-width="5.3" stroke-linecap="round" stroke-linejoin="round"/><circle id="wiperDot-A" cx="786" cy="377" r="6.5" fill="#11151a" stroke="#ffffff" stroke-width="1.6"/><path id="wiper-B" d="M 1050 317 V 346 H 1050 V 370" fill="none" stroke="#11151a" stroke-width="5.3" stroke-linecap="round" stroke-linejoin="round"/><circle id="wiperDot-B" cx="1050" cy="377" r="6.5" fill="#11151a" stroke="#ffffff" stroke-width="1.6"/><path id="wiper-C" d="M 1304 317 V 346 H 1304 V 370" fill="none" stroke="#11151a" stroke-width="5.3" stroke-linecap="round" stroke-linejoin="round"/><circle id="wiperDot-C" cx="1304" cy="377" r="6.5" fill="#11151a" stroke="#ffffff" stroke-width="1.6"/></g><g id="tapHitTargets"><rect x="699" y="358" width="30" height="112" fill="transparent" style="cursor:pointer" data-tap-hit="1" data-bank-hit="A" aria-label="Select tap 1 for all phases" role="button" tabindex="0"/><rect x="735" y="358" width="30" height="112" fill="transparent" style="cursor:pointer" data-tap-hit="2" data-bank-hit="A" aria-label="Select tap 2 for all phases" role="button" tabindex="0"/><rect x="771" y="358" width="30" height="112" fill="transparent" style="cursor:pointer" data-tap-hit="3" data-bank-hit="A" aria-label="Select tap 3 for all phases" role="button" tabindex="0"/><rect x="807" y="358" width="30" height="112" fill="transparent" style="cursor:pointer" data-tap-hit="4" data-bank-hit="A" aria-label="Select tap 4 for all phases" role="button" tabindex="0"/><rect x="843" y="358" width="30" height="112" fill="transparent" style="cursor:pointer" data-tap-hit="5" data-bank-hit="A" aria-label="Select tap 5 for all phases" role="button" tabindex="0"/><rect x="963" y="358" width="30" height="112" fill="transparent" style="cursor:pointer" data-tap-hit="1" data-bank-hit="B" aria-label="Select tap 1 for all phases" role="button" tabindex="0"/><rect x="999" y="358" width="30" height="112" fill="transparent" style="cursor:pointer" data-tap-hit="2" data-bank-hit="B" aria-label="Select tap 2 for all phases" role="button" tabindex="0"/><rect x="1035" y="358" width="30" height="112" fill="transparent" style="cursor:pointer" data-tap-hit="3" data-bank-hit="B" aria-label="Select tap 3 for all phases" role="button" tabindex="0"/><rect x="1071" y="358" width="30" height="112" fill="transparent" style="cursor:pointer" data-tap-hit="4" data-bank-hit="B" aria-label="Select tap 4 for all phases" role="button" tabindex="0"/><rect x="1107" y="358" width="30" height="112" fill="transparent" style="cursor:pointer" data-tap-hit="5" data-bank-hit="B" aria-label="Select tap 5 for all phases" role="button" tabindex="0"/><rect x="1217" y="358" width="30" height="112" fill="transparent" style="cursor:pointer" data-tap-hit="1" data-bank-hit="C" aria-label="Select tap 1 for all phases" role="button" tabindex="0"/><rect x="1253" y="358" width="30" height="112" fill="transparent" style="cursor:pointer" data-tap-hit="2" data-bank-hit="C" aria-label="Select tap 2 for all phases" role="button" tabindex="0"/><rect x="1289" y="358" width="30" height="112" fill="transparent" style="cursor:pointer" data-tap-hit="3" data-bank-hit="C" aria-label="Select tap 3 for all phases" role="button" tabindex="0"/><rect x="1325" y="358" width="30" height="112" fill="transparent" style="cursor:pointer" data-tap-hit="4" data-bank-hit="C" aria-label="Select tap 4 for all phases" role="button" tabindex="0"/><rect x="1361" y="358" width="30" height="112" fill="transparent" style="cursor:pointer" data-tap-hit="5" data-bank-hit="C" aria-label="Select tap 5 for all phases" role="button" tabindex="0"/><circle cx="1418" cy="263" r="36" fill="transparent" style="cursor:pointer" id="knobHit" role="button" tabindex="0" aria-label="Next tap position"/></g></svg>
+<div class="review-bar"><span><b>TapLab V22</b> · Animated Star selector · vector SVG</span><span>Winding geometry preserved · three selectors synchronized</span></div>
+</main>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const base=[786,1050,1304], names=['A','B','C'];
+const contactXs=base.map(a=>[a-72,a-36,a,a+36,a+72]);
+const duration=420, motionReduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let selected=3, visual=3, animating=false, auto=false, interval=null, frame=null, direction=1;
+const disabled=()=>$('energized').checked;
+const wiper=names.map(n=>$('wiper-'+n));
+const dot=names.map(n=>$('wiperDot-'+n));
+const tapButtons=[...document.querySelectorAll('[data-tap-button]')];
+const contacts=[...document.querySelectorAll('[data-kind]')];
+function drawWipers(pos, lift=0){
+  base.forEach((anchor,i)=>{
+    let x=anchor+(pos-3)*36;
+    // The selected tip rises during transition to depict opening before selecting the next contact.
+    let y=377-lift;
+    wiper[i].setAttribute('d',`M ${anchor} 317 V 346 H ${x.toFixed(2)} V ${(y-6).toFixed(2)}`);
+    dot[i].setAttribute('cx',x.toFixed(2));dot[i].setAttribute('cy',y.toFixed(2));
+    dot[i].style.opacity=lift>=5?'.55':'1';
+  });
+  const angle=(pos-3)*35;
+  $('knobRotor').setAttribute('transform',`rotate(${angle.toFixed(2)} 1418 263)`);
+}
+function updateContacts(n){
+  contacts.forEach(el=>{
+    const active=Number(el.dataset.tap)===n;
+    const kind=el.dataset.kind;
+    if(kind==='lead'){el.setAttribute('stroke',active?'#12161a':'#a0abb5');el.setAttribute('stroke-width',active?'4.3':'1.7')}
+    if(kind==='contact'){el.setAttribute('fill',active?'#12161a':'white');el.setAttribute('stroke',active?'#12161a':'#95a1ae')}
+    if(kind==='number'){el.setAttribute('fill',active?'#12161a':'#728294');el.setAttribute('font-weight',active?'800':'550')}
+  });
+  for(let k=1;k<=5;k++){
+    const p=$('physical-tap-'+k), l=$('linear-tap-'+k);
+    if(p){p.setAttribute('stroke',k===n?'#070b0f':'#38434c');p.setAttribute('stroke-width',k===n?'5.4':'3.4');}
+    if(l){l.setAttribute('stroke',k===n?'#070b0f':'#48545f');l.setAttribute('stroke-width',k===n?'5.4':'3.4');}
+  }
+  if(n<1)return; // Keep the last settled position visible while the selector is moving.
+  $('knobPosition').textContent=String(n);
+  $('svgStatus').textContent='LIVE / POSITION 0'+n;
+  $('sequenceStatus').textContent='S  —  1  —  2  —  3  —  4  —  5 (END)  ·  ACTIVE: '+n;
+  tapButtons.forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.tapButton)===n)));
+  $('tapDiagram').setAttribute('aria-label',`Three-phase star tap changer, position ${n} selected on A B and C`);
+  $('previous').disabled=disabled()||n===1||animating;
+  $('next').disabled=disabled()||n===5||animating;
+}
+function renderLocked(){
+  const locked=disabled();
+  if(locked)stopAuto();
+  tapButtons.forEach(b=>b.disabled=locked);
+  $('previous').disabled=locked||selected===1||animating;
+  $('next').disabled=locked||selected===5||animating;
+  $('play').disabled=locked;
+  $('safetyStatus').classList.toggle('locked',locked);
+  $('safetyStatus').textContent=locked?'ENERGIZED · changing blocked':'ISOLATED · changing permitted in simulation';
+  document.querySelectorAll('[data-tap-hit],#knobHit').forEach(el=>{el.setAttribute('aria-disabled',String(locked));el.style.cursor=locked?'not-allowed':'pointer'});
+}
+function finish(n){
+  visual=n;selected=n;animating=false;drawWipers(n,0);updateContacts(n);renderLocked();
+}
+function moveTo(n){
+  if(disabled()||!Number.isInteger(n)||n<1||n>5)return;
+  if(frame!==null){cancelAnimationFrame(frame);frame=null;animating=false;drawWipers(visual,0)}
+  if(n===selected){updateContacts(n);return}
+  if(!auto)stopAuto();
+  const start=visual, end=n;
+  selected=n; animating=true; updateContacts(0);renderLocked();
+  if(motionReduce){finish(n);return}
+  const t0=performance.now();
+  const animate=(now)=>{
+    const f=Math.min(1,(now-t0)/duration), s=f*f*(3-2*f);
+    const pos=start+(end-start)*s;
+    const lift=8*Math.sin(Math.PI*f);
+    drawWipers(pos,lift);
+    if(f<1){frame=requestAnimationFrame(animate)}
+    else{frame=null;finish(n)}
+  };
+  frame=requestAnimationFrame(animate);
+}
+function stopAuto(){auto=false;if(interval){clearInterval(interval);interval=null}$('play').textContent='▶ Animate';$('play').setAttribute('aria-pressed','false')}
+function startAuto(){
+  if(disabled())return;auto=true;direction=selected===5?-1:1;
+  $('play').textContent='❚❚ Pause';$('play').setAttribute('aria-pressed','true');
+  function step(){if(animating||!auto)return;let n=selected+direction;
+    if(n<1||n>5){direction*=-1;n=selected+direction}
+    moveTo(n);
+  }
+  step();interval=setInterval(step,1030);
+}
+function next(){moveTo(Math.min(5,selected+1))};function prev(){moveTo(Math.max(1,selected-1))};
+tapButtons.forEach(b=>b.addEventListener('click',()=>{stopAuto();moveTo(Number(b.dataset.tapButton))}));
+$('next').addEventListener('click',()=>{stopAuto();next()});$('previous').addEventListener('click',()=>{stopAuto();prev()});
+$('play').addEventListener('click',()=>auto?stopAuto():startAuto());
+$('energized').addEventListener('change',renderLocked);
+for(const hit of document.querySelectorAll('[data-tap-hit]')){
+  hit.addEventListener('click',()=>{stopAuto();moveTo(Number(hit.dataset.tapHit))});
+  hit.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();stopAuto();moveTo(Number(hit.dataset.tapHit))}});
+}
+$('knobHit').addEventListener('click',()=>{stopAuto();moveTo(selected===5?1:selected+1)});
+$('knobHit').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();stopAuto();moveTo(selected===5?1:selected+1)}});
+document.addEventListener('keydown',e=>{if(/^(INPUT|BUTTON|SELECT|TEXTAREA)$/.test(e.target.tagName))return;
+  if(e.key==='ArrowRight'){e.preventDefault();stopAuto();next()}
+  if(e.key==='ArrowLeft'){e.preventDefault();stopAuto();prev()}
+});
+$('exportSvg').addEventListener('click',()=>{
+  const c=$('tapDiagram').cloneNode(true);
+  c.querySelector('#tapHitTargets')?.remove();
+  for(const el of c.querySelectorAll('[data-kind]')){el.removeAttribute('data-kind');el.removeAttribute('data-bank');el.removeAttribute('data-tap')}
+  c.setAttribute('width','1600');c.setAttribute('height','925');
+  const blob=new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n'+new XMLSerializer().serializeToString(c)],{type:'image/svg+xml;charset=utf-8'});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`taplab-star-position-${selected}.svg`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+drawWipers(3);updateContacts(3);renderLocked();
+})();
+</script></body></html>

@@ -1,0 +1,368 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"><title>TapLab Delta V8 · Winding-outline visual review</title><style>
+*{box-sizing:border-box}body{margin:0;background:#ebf0f6;color:#17283a;font-family:Inter,Segoe UI,Arial,sans-serif}.page{max-width:1670px;margin:0 auto;padding:14px 16px 24px}
+.controls{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid #d3dfea;border-radius:12px;padding:11px 13px;margin-bottom:12px;flex-wrap:wrap}
+.controls button{font:inherit;font-size:13px;font-weight:750;cursor:pointer;border:1px solid #c9d6e2;border-radius:8px;background:#fff;color:#244159;padding:9px 12px}
+.controls button:hover:not(:disabled){background:#eff5fa}.controls button:disabled{opacity:.42;cursor:not-allowed}
+.controls button[data-pos][aria-pressed=true]{background:#1e5b89;border-color:#1e5b89;color:#fff}.controls button[data-pos]{min-width:40px;font-size:15px}
+.controls .main-btn{background:#183b5a;color:#fff;border-color:#183b5a;min-width:102px}
+.controls .main-btn:hover:not(:disabled){background:#285777}
+.controls .spacer{flex:1}.controls label{font-size:12px;display:flex;align-items:center;gap:5px;font-weight:650;color:#476174;cursor:pointer}.controls input{accent-color:#1d5b8a}
+.status{padding:7px 11px;border-radius:99px;background:#e8f5ee;color:#1b6942;font-size:11px;font-weight:800}.status.locked{background:#fff0ef;color:#a23535}
+svg{display:block;width:100%;height:auto;background:#f4f7fa;border:1px solid #cbd9e6;border-radius:14px;box-shadow:0 8px 28px #21466412}
+#tapDiagram .moving{transition:transform .45s cubic-bezier(.2,.75,.3,1)}#tapDiagram .rotor{transition:transform .45s cubic-bezier(.2,.75,.3,1)}
+#tapDiagram [data-contact]{cursor:pointer}#tapDiagram [data-contact]:hover{stroke:#175e9b;stroke-width:3}
+.lead-label{paint-order:stroke fill;stroke:#f4f7fa;stroke-width:8;stroke-linejoin:round}.note{font-size:12px;line-height:1.55;color:#5a7084;margin:10px 8px 0}
+@media(max-width:840px){.page{min-width:900px}body{overflow-x:auto}.controls{min-width:880px}}
+@media(prefers-reduced-motion:reduce){#tapDiagram .moving,#tapDiagram .rotor{transition:none}}
+</style></head><body><main class="page"><div class="controls"><b style="font-size:12px;color:#506b80">DELTA · TAP</b><button data-pos="1" type="button">1</button><button data-pos="2" type="button">2</button><button data-pos="3" type="button">3</button><button data-pos="4" type="button">4</button><button data-pos="5" type="button">5</button><button id="prev" type="button">← Prev</button><button id="play" class="main-btn" type="button">▶ Animate</button><button id="next" type="button">Next →</button><span class="spacer"></span><label title="Compare the proposed winding outlines with the original Delta drawing"><input type="checkbox" id="showWindings" checked> Show winding outlines</label><label><input type="checkbox" id="energized"> Simulate energized</label><span id="safety" class="status" role="status">ISOLATED · switch enabled</span><button id="exportSvg" type="button">Export SVG</button></div><svg id="tapDiagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 974" role="img" aria-label="Delta tap changer. Three windings linked: A terminal 7 to B terminal 1, B terminal 7 to C terminal 1, C terminal 7 to A terminal 1. Selectable bridges 7-2, 2-6, 6-3, 3-5, 5-4.">
+<defs>
+<linearGradient id="navy" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#102a43"/><stop offset="1" stop-color="#21476b"/></linearGradient>
+<linearGradient id="coil" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#e9edf1"/><stop offset=".12" stop-color="#fff"/><stop offset=".81" stop-color="#fff"/><stop offset="1" stop-color="#e8ecef"/></linearGradient>
+<linearGradient id="top" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e8edf2"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<radialGradient id="knob" cx="33%" cy="30%"><stop stop-color="#54616d"/><stop offset=".7" stop-color="#20262b"/><stop offset="1" stop-color="#090d12"/></radialGradient>
+</defs>
+
+<rect x="0" y="0" width="1600" height="974" rx="0" fill="#f4f7fa" stroke="none" stroke-width="1" />
+<rect x="16" y="14" width="1568" height="72" rx="15" fill="url(#navy)" stroke="none" stroke-width="1" />
+<rect x="37" y="31" width="57" height="38" rx="9" fill="#ffffff24" stroke="#ffffff55" stroke-width="1" />
+<text x="65" y="58" font-size="23" font-weight="800" fill="white" text-anchor="middle" >Δ</text>
+<text x="115" y="60" font-size="29" font-weight="800" fill="white" text-anchor="start" >DELTA TAP CHANGER</text>
+<text x="1230" y="44" font-size="12" font-weight="750" fill="#c7d8e7" text-anchor="start" >FIVE-POSITION MODEL</text>
+<text x="1230" y="68" font-size="17" font-weight="750" fill="#fff" text-anchor="start" >BRIDGED CONTACT SELECTOR</text><text id="svgStatus" x="1229" y="82" font-size="10" font-weight="700" fill="#c3d7e9">LIVE / POSITION 03</text>
+<rect x="17" y="105" width="520" height="831" rx="18" fill="#fff" stroke="#d3dfe9" stroke-width="1.4" />
+<rect x="555" y="105" width="1028" height="435" rx="18" fill="#fff" stroke="#d3dfe9" stroke-width="1.4" />
+<rect x="555" y="560" width="1028" height="376" rx="18" fill="#fff" stroke="#d3dfe9" stroke-width="1.4" />
+<rect x="18" y="106" width="518" height="64" rx="17" fill="#f1f5f9" stroke="none" stroke-width="1" />
+<rect x="556" y="106" width="1026" height="64" rx="17" fill="#f1f5f9" stroke="none" stroke-width="1" />
+<rect x="556" y="561" width="1026" height="64" rx="17" fill="#f1f5f9" stroke="none" stroke-width="1" />
+<rect x="35" y="122" width="46" height="36" rx="9" fill="#1f5e90" stroke="none" stroke-width="1" />
+<text x="58" y="147" font-size="23" font-weight="800" fill="#fff" text-anchor="middle" >01</text>
+<rect x="574" y="122" width="46" height="36" rx="9" fill="#1f5e90" stroke="none" stroke-width="1" />
+<text x="597" y="147" font-size="23" font-weight="800" fill="#fff" text-anchor="middle" >02</text>
+<rect x="574" y="578" width="46" height="36" rx="9" fill="#1f5e90" stroke="none" stroke-width="1" />
+<text x="597" y="603" font-size="23" font-weight="800" fill="#fff" text-anchor="middle" >03</text>
+<text x="98" y="143" font-size="20" font-weight="800" fill="#1b3148" text-anchor="start" >PHYSICAL WINDING</text>
+<text x="98" y="163" font-size="13" font-weight="600" fill="#51677c" text-anchor="start" >7 external leads · 1–7 · cut: 4 / 5</text>
+<text x="637" y="143" font-size="20" font-weight="800" fill="#1b3148" text-anchor="start" >DELTA COMMUTATOR + WINDINGS</text>
+<text x="637" y="163" font-size="13" font-weight="600" fill="#51677c" text-anchor="start" >Visual winding outlines · 4–5–3–6–2–7 · A.7→B.1 · B.7→C.1 · C.7→A.1</text>
+<text x="637" y="600" font-size="20" font-weight="800" fill="#1b3148" text-anchor="start" >SAME WINDING — UNROLLED</text>
+<text x="637" y="623" font-size="13" font-weight="600" fill="#51677c" text-anchor="start" >An actual break separates terminal 4 from terminal 5</text>
+<text x="275" y="208" font-size="14" font-weight="750" fill="#51677c" text-anchor="middle" >LEADS FROM WINDING TOP</text>
+<path d="M67 227 V218 H487 V227" stroke="#5b6d7d" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<text x="80" y="252" font-size="20" font-weight="800" fill="#131b22" text-anchor="middle" >1</text>
+<text x="136" y="252" font-size="20" font-weight="800" fill="#131b22" text-anchor="middle" >2</text>
+<text x="191" y="252" font-size="20" font-weight="800" fill="#131b22" text-anchor="middle" >3</text>
+<text x="246" y="252" font-size="20" font-weight="800" fill="#131b22" text-anchor="middle" >4</text>
+<text x="300" y="252" font-size="20" font-weight="800" fill="#131b22" text-anchor="middle" >5</text>
+<text x="355" y="252" font-size="20" font-weight="800" fill="#131b22" text-anchor="middle" >6</text>
+<text x="410" y="252" font-size="20" font-weight="800" fill="#131b22" text-anchor="middle" >7</text>
+
+<path d="M80 282 V344" stroke="#161b21" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+
+<path d="M63 354 V823 Q63 846 276 846 Q491 846 491 823 V354 Z" stroke="none" stroke-width="2" fill="url(#coil)" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M63 354 V820 Q63 847 276 847 Q491 847 491 820 V354" stroke="#161b21" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<ellipse cx="277" cy="352" rx="214" ry="23" stroke="#151a1d" stroke-width="2.4" fill="url(#top)"/>
+<path d="M70 386 Q276 428 484 386" stroke="#273038" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M70 410 Q262 451 438 416" stroke="#273038" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M70 434 Q276 476 484 434" stroke="#273038" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M70 458 Q177 484 264 480" stroke="#20272d" stroke-width="1.65" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M287 480 Q371 484 484 458" stroke="#20272d" stroke-width="1.65" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="264" cy="480" r="2.5" fill="#20272d" stroke="#20272d" stroke-width="0.2" />
+<circle cx="287" cy="480" r="2.5" fill="#20272d" stroke="#20272d" stroke-width="0.2" />
+<path d="M70 482 Q276 524 484 482" stroke="#273038" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M70 506 Q276 548 484 506" stroke="#273038" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M70 530 Q276 572 484 530" stroke="#273038" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M70 554 Q276 596 484 554" stroke="#273038" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M70 578 Q276 620 484 578" stroke="#273038" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M70 602 Q276 644 484 602" stroke="#273038" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M70 626 Q276 668 484 626" stroke="#273038" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M70 650 Q276 692 484 650" stroke="#273038" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M70 674 Q276 716 484 674" stroke="#273038" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M70 698 Q276 740 484 698" stroke="#273038" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M70 722 Q276 764 484 722" stroke="#273038" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M70 746 Q276 788 484 746" stroke="#273038" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M70 770 Q276 812 484 770" stroke="#273038" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M70 794 Q276 836 484 794" stroke="#273038" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M70 818 Q276 860 484 818" stroke="#273038" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M136 281 V519 Q136 536 122 536 H99" stroke="#111820" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="99" cy="536" r="2.5" fill="#161b21" stroke="#161b21" stroke-width="0.5" />
+<path d="M191 281 V495 Q191 512 177 512 H145" stroke="#111820" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="145" cy="512" r="2.5" fill="#161b21" stroke="#161b21" stroke-width="0.5" />
+<path d="M355 281 V423 Q355 440 369 440 H388" stroke="#111820" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="388" cy="440" r="2.5" fill="#161b21" stroke="#161b21" stroke-width="0.5" />
+<path id="physical-finish" d="M410 281 V399 Q410 416 424 416 H438" stroke="#111820" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="438" cy="416" r="2.5" fill="#161b21" stroke="#161b21" stroke-width="0.5" />
+<path d="M246 281 V456 Q246 477 264 480" stroke="#111820" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M300 281 V456 Q300 477 287 480" stroke="#111820" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="80" cy="275" r="7.4" fill="white" stroke="#141c23" stroke-width="2.4" />
+<circle cx="136" cy="275" r="7.4" fill="white" stroke="#141c23" stroke-width="2.4" />
+<circle cx="191" cy="275" r="7.4" fill="white" stroke="#141c23" stroke-width="2.4" />
+<circle cx="246" cy="275" r="7.4" fill="white" stroke="#141c23" stroke-width="2.4" />
+<circle cx="300" cy="275" r="7.4" fill="white" stroke="#141c23" stroke-width="2.4" />
+<circle cx="355" cy="275" r="7.4" fill="white" stroke="#141c23" stroke-width="2.4" />
+<circle cx="410" cy="275" r="7.4" fill="white" stroke="#141c23" stroke-width="2.4" />
+
+<text x="276" y="517" font-size="11" font-weight="770" fill="#1e5d90" text-anchor="middle" >OPEN CUT · 4 / 5</text>
+<text x="277" y="874" font-size="12" font-weight="680" fill="#5c6f83" text-anchor="middle" >Physical gap between 4 and 5 · 7 is the finish</text>
+<text x="277" y="894" font-size="12" font-weight="530" fill="#5c6f83" text-anchor="middle" >7 is the winding end · numbering is now 1 to 7.</text>
+<text x="1041" y="207" font-size="15" font-weight="750" fill="#455d72" text-anchor="middle" >THREE SELECTORS — ONE SHAFT</text>
+<path d="M910 226 H1183" stroke="#1d2b36" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<!-- Three static winding silhouettes beneath the Delta commutator contact banks. Non-conductive diagram outlines only. -->
+<g id="phase-winding-silhouettes" aria-label="Three stylized winding bodies (non-electrical outlines)" fill="none">
+<g class="delta-winding-outline" id="outline-A">
+<path d="M 642 413 Q 649 403 668 405 Q 722 409 758 406 Q 823 403 859 412 L 859 477 Q 859 487 847 487 L 657 487 Q 642 487 642 474 Z" fill="#f6f9fc" stroke="#6f8799" stroke-width="2.3" stroke-linejoin="round"/>
+<path d="M 656 436 Q 749 444 846 436" stroke="#abbac7" stroke-width="1.6" opacity=".62" stroke-linecap="round"/>
+<path d="M 656 452 Q 749 461 846 452" stroke="#abbac7" stroke-width="1.6" opacity=".62" stroke-linecap="round"/>
+<path d="M 656 468 Q 749 476 846 468" stroke="#abbac7" stroke-width="1.6" opacity=".62" stroke-linecap="round"/>
+</g>
+<g class="delta-winding-outline" id="outline-B">
+<path d="M 954 413 Q 961 403 980 405 Q 1034 409 1070 406 Q 1135 403 1171 412 L 1171 477 Q 1171 487 1159 487 L 969 487 Q 954 487 954 474 Z" fill="#f6f9fc" stroke="#6f8799" stroke-width="2.3" stroke-linejoin="round"/>
+<path d="M 968 436 Q 1061 444 1158 436" stroke="#abbac7" stroke-width="1.6" opacity=".62" stroke-linecap="round"/>
+<path d="M 968 452 Q 1061 461 1158 452" stroke="#abbac7" stroke-width="1.6" opacity=".62" stroke-linecap="round"/>
+<path d="M 968 468 Q 1061 476 1158 468" stroke="#abbac7" stroke-width="1.6" opacity=".62" stroke-linecap="round"/>
+</g>
+<g class="delta-winding-outline" id="outline-C">
+<path d="M 1266 413 Q 1273 403 1292 405 Q 1346 409 1382 406 Q 1447 403 1483 412 L 1483 477 Q 1483 487 1471 487 L 1281 487 Q 1266 487 1266 474 Z" fill="#f6f9fc" stroke="#6f8799" stroke-width="2.3" stroke-linejoin="round"/>
+<path d="M 1280 436 Q 1373 444 1470 436" stroke="#abbac7" stroke-width="1.6" opacity=".62" stroke-linecap="round"/>
+<path d="M 1280 452 Q 1373 461 1470 452" stroke="#abbac7" stroke-width="1.6" opacity=".62" stroke-linecap="round"/>
+<path d="M 1280 468 Q 1373 476 1470 468" stroke="#abbac7" stroke-width="1.6" opacity=".62" stroke-linecap="round"/>
+</g>
+</g>
+<!-- Fixed delta inter-phase cables: F of A to S of B; F of B to S of C; F of C back to S of A. -->
+<g id="delta-loop-links" fill="none" stroke="#263c50" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+  <!-- A.7 connects to B.1 -->
+  <path id="delta-link-AF-BS" d="M858 351 H948"/>
+  <!-- B.7 connects to C.1 -->
+  <path id="delta-link-BF-CS" d="M1170 351 H1260"/>
+  <!-- C.7 returns across the top to A.1, completing the Delta loop -->
+  <path id="delta-link-CF-AS" d="M1482 295 V270 H636 V303"/>
+</g>
+<!-- Junction points for each external delta bushing -->
+<g id="delta-bushing-nodes" fill="#263c50">
+  <circle cx="948" cy="351" r="4.5"/>
+  <circle cx="1260" cy="351" r="4.5"/>
+  <circle cx="636" cy="303" r="4.5"/>
+</g>
+<g fill="#415b72" font-size="10.5" font-weight="750" text-anchor="middle">
+  <text x="901" y="343">A.7 → B.1</text>
+  <text x="1215" y="343">B.7 → C.1</text>
+  <text x="1020" y="259">C.7 → A.1  •  DELTA RETURN</text>
+</g>
+<!-- Fixed lead 1 for phase A goes directly to bushing A; independent of delta tap selector. -->
+<path d="M636 391 V303" stroke="#1e2b37" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+<path d="M631 313 L636 303 L641 313" stroke="#1e2b37" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+<text x="613" y="295" font-size="15" font-weight="800" fill="#1c4e78" text-anchor="middle">A</text>
+<text x="636" y="413" font-size="15" font-weight="750" fill="#425e76" text-anchor="middle">1</text>
+<rect x="675" y="282" width="196" height="20" rx="5" fill="#f2f5f9" stroke="#cad7e3" stroke-width="1" />
+<path d="M688 305 V371" stroke="#8b98a4" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" data-fixed="A-0"/>
+<circle cx="688" cy="295" r="7.1" fill="white" stroke="#536678" stroke-width="1.7" data-contact="A-0"/>
+<text x="688" y="394" font-size="17" font-weight="750" fill="#33495c" text-anchor="middle" >4</text>
+<path d="M722 305 V371" stroke="#8b98a4" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" data-fixed="A-1"/>
+<circle cx="722" cy="295" r="7.1" fill="white" stroke="#536678" stroke-width="1.7" data-contact="A-1"/>
+<text x="722" y="394" font-size="17" font-weight="750" fill="#33495c" text-anchor="middle" >5</text>
+<path d="M756 305 V371" stroke="#8b98a4" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" data-fixed="A-2"/>
+<circle cx="756" cy="295" r="7.1" fill="white" stroke="#536678" stroke-width="1.7" data-contact="A-2"/>
+<text x="756" y="394" font-size="17" font-weight="750" fill="#33495c" text-anchor="middle" >3</text>
+<path d="M790 305 V371" stroke="#8b98a4" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" data-fixed="A-3"/>
+<circle cx="790" cy="295" r="7.1" fill="white" stroke="#536678" stroke-width="1.7" data-contact="A-3"/>
+<text x="790" y="394" font-size="17" font-weight="750" fill="#33495c" text-anchor="middle" >6</text>
+<path d="M824 305 V371" stroke="#8b98a4" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" data-fixed="A-4"/>
+<circle cx="824" cy="295" r="7.1" fill="white" stroke="#536678" stroke-width="1.7" data-contact="A-4"/>
+<text x="824" y="394" font-size="17" font-weight="750" fill="#33495c" text-anchor="middle" >2</text>
+<path d="M858 305 V371" stroke="#8b98a4" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" data-fixed="A-5"/>
+<circle cx="858" cy="295" r="7.1" fill="white" stroke="#536678" stroke-width="1.7" data-contact="A-5"/>
+<text x="858" y="394" font-size="17" font-weight="750" fill="#33495c" text-anchor="middle" >7</text>
+<g id="bridge-A" data-bridge="A" class="moving" transform="translate(68 0)">
+<path d="M688 286 V295 M722 286 V295 M688 286 H722" stroke="#0e1921" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="688" cy="295" r="5.1" fill="#121920" stroke="#121920" stroke-width="0.3" />
+<circle cx="722" cy="295" r="5.1" fill="#121920" stroke="#121920" stroke-width="0.3" />
+</g>
+<rect x="718" y="424" width="116" height="33" rx="10" fill="#e7f0f8" stroke="none" stroke-width="1" />
+<text x="776" y="447" font-size="15" font-weight="800" fill="#1d5b8a" text-anchor="middle" >PHASE A</text>
+<text x="776" y="470" font-size="12" font-weight="690" fill="#425e76" text-anchor="middle" id="phaseLabel-A">bridge 6 ↔ 3</text>
+<!-- Fixed lead 1 for phase B goes directly to bushing B; independent of delta tap selector. -->
+<path d="M948 391 V303" stroke="#1e2b37" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+<path d="M943 313 L948 303 L953 313" stroke="#1e2b37" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+<text x="948" y="291" font-size="15" font-weight="800" fill="#1c4e78" text-anchor="middle">B</text>
+<text x="948" y="413" font-size="15" font-weight="750" fill="#425e76" text-anchor="middle">1</text>
+<rect x="987" y="282" width="196" height="20" rx="5" fill="#f2f5f9" stroke="#cad7e3" stroke-width="1" />
+<path d="M1000 305 V371" stroke="#8b98a4" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" data-fixed="B-0"/>
+<circle cx="1000" cy="295" r="7.1" fill="white" stroke="#536678" stroke-width="1.7" data-contact="B-0"/>
+<text x="1000" y="394" font-size="17" font-weight="750" fill="#33495c" text-anchor="middle" >4</text>
+<path d="M1034 305 V371" stroke="#8b98a4" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" data-fixed="B-1"/>
+<circle cx="1034" cy="295" r="7.1" fill="white" stroke="#536678" stroke-width="1.7" data-contact="B-1"/>
+<text x="1034" y="394" font-size="17" font-weight="750" fill="#33495c" text-anchor="middle" >5</text>
+<path d="M1068 305 V371" stroke="#8b98a4" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" data-fixed="B-2"/>
+<circle cx="1068" cy="295" r="7.1" fill="white" stroke="#536678" stroke-width="1.7" data-contact="B-2"/>
+<text x="1068" y="394" font-size="17" font-weight="750" fill="#33495c" text-anchor="middle" >3</text>
+<path d="M1102 305 V371" stroke="#8b98a4" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" data-fixed="B-3"/>
+<circle cx="1102" cy="295" r="7.1" fill="white" stroke="#536678" stroke-width="1.7" data-contact="B-3"/>
+<text x="1102" y="394" font-size="17" font-weight="750" fill="#33495c" text-anchor="middle" >6</text>
+<path d="M1136 305 V371" stroke="#8b98a4" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" data-fixed="B-4"/>
+<circle cx="1136" cy="295" r="7.1" fill="white" stroke="#536678" stroke-width="1.7" data-contact="B-4"/>
+<text x="1136" y="394" font-size="17" font-weight="750" fill="#33495c" text-anchor="middle" >2</text>
+<path d="M1170 305 V371" stroke="#8b98a4" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" data-fixed="B-5"/>
+<circle cx="1170" cy="295" r="7.1" fill="white" stroke="#536678" stroke-width="1.7" data-contact="B-5"/>
+<text x="1170" y="394" font-size="17" font-weight="750" fill="#33495c" text-anchor="middle" >7</text>
+<g id="bridge-B" data-bridge="B" class="moving" transform="translate(68 0)">
+<path d="M1000 286 V295 M1034 286 V295 M1000 286 H1034" stroke="#0e1921" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="1000" cy="295" r="5.1" fill="#121920" stroke="#121920" stroke-width="0.3" />
+<circle cx="1034" cy="295" r="5.1" fill="#121920" stroke="#121920" stroke-width="0.3" />
+</g>
+<rect x="1030" y="424" width="116" height="33" rx="10" fill="#e7f0f8" stroke="none" stroke-width="1" />
+<text x="1088" y="447" font-size="15" font-weight="800" fill="#1d5b8a" text-anchor="middle" >PHASE B</text>
+<text x="1088" y="470" font-size="12" font-weight="690" fill="#425e76" text-anchor="middle" id="phaseLabel-B">bridge 6 ↔ 3</text>
+<!-- Fixed lead 1 for phase C goes directly to bushing C; independent of delta tap selector. -->
+<path d="M1260 391 V303" stroke="#1e2b37" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+<path d="M1255 313 L1260 303 L1265 313" stroke="#1e2b37" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+<text x="1260" y="291" font-size="15" font-weight="800" fill="#1c4e78" text-anchor="middle">C</text>
+<text x="1260" y="413" font-size="15" font-weight="750" fill="#425e76" text-anchor="middle">1</text>
+<rect x="1299" y="282" width="196" height="20" rx="5" fill="#f2f5f9" stroke="#cad7e3" stroke-width="1" />
+<path d="M1312 305 V371" stroke="#8b98a4" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" data-fixed="C-0"/>
+<circle cx="1312" cy="295" r="7.1" fill="white" stroke="#536678" stroke-width="1.7" data-contact="C-0"/>
+<text x="1312" y="394" font-size="17" font-weight="750" fill="#33495c" text-anchor="middle" >4</text>
+<path d="M1346 305 V371" stroke="#8b98a4" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" data-fixed="C-1"/>
+<circle cx="1346" cy="295" r="7.1" fill="white" stroke="#536678" stroke-width="1.7" data-contact="C-1"/>
+<text x="1346" y="394" font-size="17" font-weight="750" fill="#33495c" text-anchor="middle" >5</text>
+<path d="M1380 305 V371" stroke="#8b98a4" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" data-fixed="C-2"/>
+<circle cx="1380" cy="295" r="7.1" fill="white" stroke="#536678" stroke-width="1.7" data-contact="C-2"/>
+<text x="1380" y="394" font-size="17" font-weight="750" fill="#33495c" text-anchor="middle" >3</text>
+<path d="M1414 305 V371" stroke="#8b98a4" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" data-fixed="C-3"/>
+<circle cx="1414" cy="295" r="7.1" fill="white" stroke="#536678" stroke-width="1.7" data-contact="C-3"/>
+<text x="1414" y="394" font-size="17" font-weight="750" fill="#33495c" text-anchor="middle" >6</text>
+<path d="M1448 305 V371" stroke="#8b98a4" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" data-fixed="C-4"/>
+<circle cx="1448" cy="295" r="7.1" fill="white" stroke="#536678" stroke-width="1.7" data-contact="C-4"/>
+<text x="1448" y="394" font-size="17" font-weight="750" fill="#33495c" text-anchor="middle" >2</text>
+<path d="M1482 305 V371" stroke="#8b98a4" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" data-fixed="C-5"/>
+<circle cx="1482" cy="295" r="7.1" fill="white" stroke="#536678" stroke-width="1.7" data-contact="C-5"/>
+<text x="1482" y="394" font-size="17" font-weight="750" fill="#33495c" text-anchor="middle" >7</text>
+<g id="bridge-C" data-bridge="C" class="moving" transform="translate(68 0)">
+<path d="M1312 286 V295 M1346 286 V295 M1312 286 H1346" stroke="#0e1921" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="1312" cy="295" r="5.1" fill="#121920" stroke="#121920" stroke-width="0.3" />
+<circle cx="1346" cy="295" r="5.1" fill="#121920" stroke="#121920" stroke-width="0.3" />
+</g>
+<rect x="1342" y="424" width="116" height="33" rx="10" fill="#e7f0f8" stroke="none" stroke-width="1" />
+<text x="1400" y="447" font-size="15" font-weight="800" fill="#1d5b8a" text-anchor="middle" >PHASE C</text>
+<text x="1400" y="470" font-size="12" font-weight="690" fill="#425e76" text-anchor="middle" id="phaseLabel-C">bridge 6 ↔ 3</text>
+<rect x="1313" y="116" width="251" height="147" rx="16" fill="#f5f8fc" stroke="#c9d8e5" stroke-width="1.3" />
+<text x="1330" y="141" font-size="12" font-weight="800" fill="#2a4359" text-anchor="start" >SELECTOR KNOB</text>
+<g id="rotor" class="rotor" style="transform-origin:1412px 193px;transform:rotate(0deg)">
+<circle cx="1412" cy="193" r="43" fill="#dce4ec" stroke="#718296" stroke-width="2.2" />
+<circle cx="1412" cy="193" r="35" fill="url(#knob)" stroke="#222b33" stroke-width="2.2" />
+<path d="M1412 164 V184" stroke="#fff" stroke-width="3.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="1394" cy="203" r="2.8" fill="#b3c3d1" stroke="#b3c3d1" stroke-width="0.1" />
+<circle cx="1430" cy="203" r="2.8" fill="#b3c3d1" stroke="#b3c3d1" stroke-width="0.1" />
+<circle cx="1390" cy="186" r="2.8" fill="#b3c3d1" stroke="#b3c3d1" stroke-width="0.1" />
+<circle cx="1434" cy="186" r="2.8" fill="#b3c3d1" stroke="#b3c3d1" stroke-width="0.1" />
+</g>
+<text x="1517" y="169" font-size="11" font-weight="800" fill="#384c5d" text-anchor="middle" >POS.</text>
+<rect x="1488" y="177" width="61" height="44" rx="8" fill="#fff" stroke="#cad6e2" stroke-width="1.3" />
+<text x="1518" y="207" font-size="25" font-weight="850" fill="#161b21" text-anchor="middle" id="knobPos">3</text>
+<text x="1048" y="511" font-size="13" font-weight="750" fill="#1f5e90" text-anchor="middle" id="commStatus">POSITION 03 · bridge 6 – 3 · closed Delta: A.7–B.1, B.7–C.1, C.7–A.1</text>
+<path d="M648 792 H1078" stroke="#1c2730" stroke-width="4.2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M1123 792 H1370" stroke="#1c2730" stroke-width="4.2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M648 792 V732" stroke="#20282e" stroke-width="3.1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="648" cy="724" r="7" fill="#fff" stroke="#111820" stroke-width="2.1" />
+<text x="648" y="710" font-size="19" font-weight="760" fill="#111820" text-anchor="middle" class="lead-label">1</text>
+<path d="M810 792 V732" stroke="#20282e" stroke-width="3.1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="810" cy="724" r="7" fill="#fff" stroke="#111820" stroke-width="2.1" />
+<text x="810" y="710" font-size="19" font-weight="760" fill="#111820" text-anchor="middle" class="lead-label">2</text>
+<path d="M912 792 V732" stroke="#20282e" stroke-width="3.1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="912" cy="724" r="7" fill="#fff" stroke="#111820" stroke-width="2.1" />
+<text x="912" y="710" font-size="19" font-weight="760" fill="#111820" text-anchor="middle" class="lead-label">3</text>
+<path d="M1078 792 V732" stroke="#20282e" stroke-width="3.1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="1078" cy="724" r="7" fill="#fff" stroke="#111820" stroke-width="2.1" />
+<text x="1078" y="710" font-size="19" font-weight="760" fill="#111820" text-anchor="middle" class="lead-label">4</text>
+<path d="M1123 792 V732" stroke="#20282e" stroke-width="3.1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="1123" cy="724" r="7" fill="#fff" stroke="#111820" stroke-width="2.1" />
+<text x="1123" y="710" font-size="19" font-weight="760" fill="#111820" text-anchor="middle" class="lead-label">5</text>
+<path d="M1270 792 V732" stroke="#20282e" stroke-width="3.1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="1270" cy="724" r="7" fill="#fff" stroke="#111820" stroke-width="2.1" />
+<text x="1270" y="710" font-size="19" font-weight="760" fill="#111820" text-anchor="middle" class="lead-label">6</text>
+<path d="M1370 792 V732" stroke="#20282e" stroke-width="3.1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="1370" cy="724" r="7" fill="#fff" stroke="#111820" stroke-width="2.1" />
+<text x="1370" y="710" font-size="19" font-weight="760" fill="#111820" text-anchor="middle" class="lead-label">7</text>
+
+
+
+<text x="1100" y="810" font-size="12" font-weight="850" fill="#1c639a" text-anchor="middle" >CUT</text>
+<path id="selectedArc" d="M912 723 Q1091 641 1270 723" stroke="#111a22" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+<text x="1091" y="665" font-size="17" font-weight="800" fill="#1d5f93" text-anchor="middle" id="arcLabel">3 · 5 ↔ 2</text>
+<text x="1060" y="842" font-size="15" font-weight="700" fill="#43596a" text-anchor="middle" >1 → 2 → 3 → 4     [ OPEN CUT ]     5 → 6 → 7</text>
+<rect x="645" y="858" width="858" height="51" rx="12" fill="#f2f6fa" stroke="#e0e7ee" stroke-width="1" />
+<text x="664" y="880" font-size="12" font-weight="800" fill="#577086" text-anchor="start" >POSITION</text>
+<rect x="763" y="866" width="98" height="32" rx="8" fill="#ffffff" stroke="#d1dae3" stroke-width="1" id="stepChip-1"/>
+<text x="812" y="888" font-size="14" font-weight="760" fill="#394c60" text-anchor="middle" id="stepText-1">1: 7–2</text>
+<rect x="906" y="866" width="98" height="32" rx="8" fill="#ffffff" stroke="#d1dae3" stroke-width="1" id="stepChip-2"/>
+<text x="955" y="888" font-size="14" font-weight="760" fill="#394c60" text-anchor="middle" id="stepText-2">2: 2–6</text>
+<rect x="1049" y="866" width="98" height="32" rx="8" fill="#ffffff" stroke="#d1dae3" stroke-width="1" id="stepChip-3"/>
+<text x="1098" y="888" font-size="14" font-weight="760" fill="#394c60" text-anchor="middle" id="stepText-3">3: 6–3</text>
+<rect x="1192" y="866" width="98" height="32" rx="8" fill="#ffffff" stroke="#d1dae3" stroke-width="1" id="stepChip-4"/>
+<text x="1241" y="888" font-size="14" font-weight="760" fill="#394c60" text-anchor="middle" id="stepText-4">4: 3–5</text>
+<rect x="1335" y="866" width="98" height="32" rx="8" fill="#ffffff" stroke="#d1dae3" stroke-width="1" id="stepChip-5"/>
+<text x="1384" y="888" font-size="14" font-weight="760" fill="#394c60" text-anchor="middle" id="stepText-5">5: 5–4</text>
+<text x="800" y="956" font-size="11" font-weight="700" fill="#5e7183" text-anchor="middle" >TAPLAB / DELTA  ·  REVERSED PHYSICAL CONTACT ORDER</text>
+</svg><p class="note">Electrical behavior follows the five bridge pairs: 7–2, 2–6, 6–3, 3–5, and 5–4. Physical commutator wiring is reversed to 4–5–3–6–2–7. Lead 1 goes to bushings A, B, C respectively. Each winding has a cut between terminals 4 and 5. In the closed Delta, phase A terminal 7 connects to phase B terminal 1, phase B terminal 7 to phase C terminal 1, and phase C terminal 7 to phase A terminal 1. The selector bridges one numbered pair at each position. Drawing and electrical behavior are conceptual and are not yet manufacturer-certified.</p></main><script>
+'use strict';
+const PAIRS=[[7,2],[2,6],[6,3],[3,5],[5,4]];
+const X={2:810,3:912,4:1078,5:1123,6:1270,7:1370};
+const SVG_NS='http://www.w3.org/2000/svg';
+const $=id=>document.getElementById(id);
+$('showWindings').addEventListener('change',e=>{$('phase-winding-silhouettes').style.display=e.target.checked?'':'none';});
+let position=3,playing=null,dir=1;
+const posButtons=[...document.querySelectorAll('[data-pos]')];
+function render(){
+ const [left,right]=PAIRS[position-1];
+ for(const id of ['A','B','C']){
+   const e=$('bridge-'+id); e.setAttribute('transform',`translate(${(5-position)*34} 0)`);
+   $('phaseLabel-'+id).textContent=`bridge ${left} ↔ ${right}`;
+   [...document.querySelectorAll(`[data-contact^="${id}-"]`)].forEach((node,idx)=>{
+      const selected=idx===(5-position)||idx===(6-position);
+      node.setAttribute('fill',selected?'#1a222b':'#fff');
+      node.setAttribute('stroke',selected?'#1a222b':'#536678');
+   });
+ }
+ const l=X[left],r=X[right],middle=(l+r)/2;
+ const apex= Math.max(646,724-(Math.abs(r-l)*.25+23));
+ $('selectedArc').setAttribute('d',`M${l} 724 Q${middle} ${apex} ${r} 724`);
+ $('arcLabel').setAttribute('x',middle);
+ $('arcLabel').setAttribute('y',Math.max(650,apex-8));
+ $('arcLabel').textContent=`${position} · ${left} ↔ ${right}`;
+ $('commStatus').textContent=`POSITION ${String(position).padStart(2,'0')} · bridge ${left} – ${right} · closed Δ: A.7→B.1, B.7→C.1, C.7→A.1`;
+ $('knobPos').textContent=position;
+ $('rotor').style.transform=`rotate(${(position-3)*36}deg)`;
+ for(let i=1;i<=5;i++){
+   $('stepChip-'+i).setAttribute('fill',i===position?'#d8e8f7':'#fff');
+   $('stepChip-'+i).setAttribute('stroke',i===position?'#6698bf':'#d1dae3');
+   $('stepText-'+i).setAttribute('fill',i===position?'#114d7c':'#394c60');
+ }
+ for(const b of posButtons)b.setAttribute('aria-pressed',String(Number(b.dataset.pos)===position));
+ $('svgStatus').textContent=`LIVE / POSITION ${String(position).padStart(2,'0')}`;
+ $('tapDiagram').setAttribute('aria-label',`Delta tap changer position ${position}, bridge ${left} to ${right}, synchronized across phases A B C`);
+}
+function setPos(p){if($('energized').checked)return;position=Math.min(5,Math.max(1,p));render()}
+function stop(){if(playing!==null){clearInterval(playing);playing=null;} $('play').textContent='▶ Animate';}
+for(const b of posButtons)b.onclick=()=>setPos(Number(b.dataset.pos));
+$('prev').onclick=()=>setPos(position===1?5:position-1);
+$('next').onclick=()=>setPos(position===5?1:position+1);
+$('play').onclick=()=>{if(playing!==null){stop();return;}if($('energized').checked)return;dir=1; $('play').textContent='❚❚ Pause';playing=setInterval(()=>{if(position===5)dir=-1;else if(position===1)dir=1;setPos(position+dir)},1250)};
+$('energized').onchange=()=>{
+ const locked=$('energized').checked;
+ if(locked)stop();
+ for(const b of [...posButtons,$('prev'),$('next'),$('play')])b.disabled=locked;
+ $('safety').textContent=locked?'ENERGIZED · switch locked':'ISOLATED · switch enabled';
+ $('safety').classList.toggle('locked',locked);
+};
+for(const name of ['A','B','C']){
+ document.querySelectorAll(`[data-contact^="${name}-"]`).forEach((el,idx)=>{
+   el.addEventListener('click',()=>setPos(Math.max(1,Math.min(5,5-idx))));
+ });
+}
+$('rotor').addEventListener('click',()=>setPos(position===5?1:position+1));
+$('exportSvg').onclick=()=>{
+ const data=new XMLSerializer().serializeToString($('tapDiagram'));
+ const blob=new Blob([data],{type:'image/svg+xml'});
+ const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`taplab-delta-position-${position}.svg`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+render();
+</script></body></html>

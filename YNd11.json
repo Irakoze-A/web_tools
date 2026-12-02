@@ -1,0 +1,60 @@
+{
+  "format": "vectorlab-1",
+  "hv": {
+    "conn": "Y",
+    "neutral": true,
+    "route": 1,
+    "map": [
+      0,
+      1,
+      2
+    ],
+    "coils": [
+      {
+        "dir": -1,
+        "pol": 1,
+        "lead": 1
+      },
+      {
+        "dir": -1,
+        "pol": 1,
+        "lead": 1
+      },
+      {
+        "dir": -1,
+        "pol": 1,
+        "lead": 1
+      }
+    ]
+  },
+  "lv": {
+    "conn": "D",
+    "neutral": false,
+    "route": -1,
+    "map": [
+      0,
+      1,
+      2
+    ],
+    "coils": [
+      {
+        "dir": 1,
+        "pol": 1,
+        "lead": -1
+      },
+      {
+        "dir": 1,
+        "pol": 1,
+        "lead": -1
+      },
+      {
+        "dir": 1,
+        "pol": 1,
+        "lead": -1
+      }
+    ]
+  },
+  "voltage": 20000,
+  "lvRated": 400,
+  "ratio": 28.867513459481287
+}
