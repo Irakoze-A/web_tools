@@ -30,18 +30,27 @@
   <main>
     <h2>Choose a tool</h2>
     <p>Select a tool to get started.</p>
-    <nav class="tools" aria-label="Available tools">
-      <a class="tool" href="measurelab_v1.html">
-        <h2>MeasureLab</h2>
-        <p>Measure distances in an image using a known reference length.</p>
-        <span class="open">Open tool &rarr;</span>
-      </a>
-      <a class="tool" href="transformer_vector_groups.html">
-        <h2>VectorLab</h2>
-        <p>Explore transformer connections and vector groups.</p>
-        <span class="open">Open tool &rarr;</span>
-      </a>
-    </nav>
+    <nav class="tools" aria-label="Available tools" id="tools"></nav>
+    <p id="empty" hidden>No tools found. Run node update-index.js to refresh the list.</p>
   </main>
+  <script src="tools.js"></script>
+  <script>
+    const tools = window.webTools || [];
+    const list = document.getElementById('tools');
+    document.getElementById('empty').hidden = tools.length > 0;
+    for (const tool of tools) {
+      const link = document.createElement('a');
+      link.className = 'tool';
+      link.href = tool.href;
+      const title = document.createElement('h2');
+      title.textContent = tool.name;
+      const open = document.createElement('span');
+      open.className = 'open';
+      open.textContent = 'Open tool ?';
+      link.append(title, open);
+      list.append(link);
+    }
+  </script>
 </body>
 </html>
+

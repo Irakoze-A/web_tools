@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"><title>TapLab Delta V8 · Winding-outline visual review</title><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"><title>TapLab Delta V9 · JSON configurable</title><style>
 *{box-sizing:border-box}body{margin:0;background:#ebf0f6;color:#17283a;font-family:Inter,Segoe UI,Arial,sans-serif}.page{max-width:1670px;margin:0 auto;padding:14px 16px 24px}
 .controls{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid #d3dfea;border-radius:12px;padding:11px 13px;margin-bottom:12px;flex-wrap:wrap}
 .controls button{font:inherit;font-size:13px;font-weight:750;cursor:pointer;border:1px solid #c9d6e2;border-radius:8px;background:#fff;color:#244159;padding:9px 12px}
@@ -14,7 +14,7 @@ svg{display:block;width:100%;height:auto;background:#f4f7fa;border:1px solid #cb
 .lead-label{paint-order:stroke fill;stroke:#f4f7fa;stroke-width:8;stroke-linejoin:round}.note{font-size:12px;line-height:1.55;color:#5a7084;margin:10px 8px 0}
 @media(max-width:840px){.page{min-width:900px}body{overflow-x:auto}.controls{min-width:880px}}
 @media(prefers-reduced-motion:reduce){#tapDiagram .moving,#tapDiagram .rotor{transition:none}}
-</style></head><body><main class="page"><div class="controls"><b style="font-size:12px;color:#506b80">DELTA · TAP</b><button data-pos="1" type="button">1</button><button data-pos="2" type="button">2</button><button data-pos="3" type="button">3</button><button data-pos="4" type="button">4</button><button data-pos="5" type="button">5</button><button id="prev" type="button">← Prev</button><button id="play" class="main-btn" type="button">▶ Animate</button><button id="next" type="button">Next →</button><span class="spacer"></span><label title="Compare the proposed winding outlines with the original Delta drawing"><input type="checkbox" id="showWindings" checked> Show winding outlines</label><label><input type="checkbox" id="energized"> Simulate energized</label><span id="safety" class="status" role="status">ISOLATED · switch enabled</span><button id="exportSvg" type="button">Export SVG</button></div><svg id="tapDiagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 974" role="img" aria-label="Delta tap changer. Three windings linked: A terminal 7 to B terminal 1, B terminal 7 to C terminal 1, C terminal 7 to A terminal 1. Selectable bridges 7-2, 2-6, 6-3, 3-5, 5-4.">
+</style></head><body><main class="page"><div class="controls"><b style="font-size:12px;color:#506b80">DELTA · TAP</b><button data-pos="1" type="button">1</button><button data-pos="2" type="button">2</button><button data-pos="3" type="button">3</button><button data-pos="4" type="button">4</button><button data-pos="5" type="button">5</button><button id="prev" type="button">← Prev</button><button id="play" class="main-btn" type="button">▶ Animate</button><button id="next" type="button">Next →</button><span class="spacer"></span><label title="Compare the proposed winding outlines with the original Delta drawing"><input type="checkbox" id="showWindings" checked> Show winding outlines</label><label><input type="checkbox" id="energized"> Simulate energized</label><span id="safety" class="status" role="status">ISOLATED · switch enabled</span><button id="exportSvg" type="button">Export SVG</button></div><details open style="background:white;border:1px solid #d3dfea;border-radius:12px;padding:12px;margin-bottom:12px"><summary style="cursor:pointer;font-weight:700">JSON configuration</summary><div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button id="applyJSON">Apply JSON</button><button id="openJSON">Open JSON file</button><button id="saveJSON">Export JSON</button><input type="file" id="jsonFile" accept=".json,application/json" hidden><button id="exampleJSON">Reverse closure example</button></div><textarea id="jsonText" spellcheck="false" aria-label="JSON configuration" style="width:100%;min-height:130px;font:13px monospace;border:1px solid #cbd9e6;border-radius:8px;padding:10px"></textarea><p id="jsonStatus" role="status" class="note"></p></details><svg id="tapDiagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1064" role="img" aria-label="Delta tap changer. Three windings linked: A terminal 7 to B terminal 1, B terminal 7 to C terminal 1, C terminal 7 to A terminal 1. Selectable bridges 7-2, 2-6, 6-3, 3-5, 5-4.">
 <defs>
 <linearGradient id="navy" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#102a43"/><stop offset="1" stop-color="#21476b"/></linearGradient>
 <linearGradient id="coil" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#e9edf1"/><stop offset=".12" stop-color="#fff"/><stop offset=".81" stop-color="#fff"/><stop offset="1" stop-color="#e8ecef"/></linearGradient>
@@ -22,7 +22,7 @@ svg{display:block;width:100%;height:auto;background:#f4f7fa;border:1px solid #cb
 <radialGradient id="knob" cx="33%" cy="30%"><stop stop-color="#54616d"/><stop offset=".7" stop-color="#20262b"/><stop offset="1" stop-color="#090d12"/></radialGradient>
 </defs>
 
-<rect x="0" y="0" width="1600" height="974" rx="0" fill="#f4f7fa" stroke="none" stroke-width="1" />
+<rect x="0" y="0" width="1600" height="1064" rx="0" fill="#f4f7fa" stroke="none" stroke-width="1" />
 <rect x="16" y="14" width="1568" height="72" rx="15" fill="url(#navy)" stroke="none" stroke-width="1" />
 <rect x="37" y="31" width="57" height="38" rx="9" fill="#ffffff24" stroke="#ffffff55" stroke-width="1" />
 <text x="65" y="58" font-size="23" font-weight="800" fill="white" text-anchor="middle" >Δ</text>
@@ -30,23 +30,23 @@ svg{display:block;width:100%;height:auto;background:#f4f7fa;border:1px solid #cb
 <text x="1230" y="44" font-size="12" font-weight="750" fill="#c7d8e7" text-anchor="start" >FIVE-POSITION MODEL</text>
 <text x="1230" y="68" font-size="17" font-weight="750" fill="#fff" text-anchor="start" >BRIDGED CONTACT SELECTOR</text><text id="svgStatus" x="1229" y="82" font-size="10" font-weight="700" fill="#c3d7e9">LIVE / POSITION 03</text>
 <rect x="17" y="105" width="520" height="831" rx="18" fill="#fff" stroke="#d3dfe9" stroke-width="1.4" />
-<rect x="555" y="105" width="1028" height="435" rx="18" fill="#fff" stroke="#d3dfe9" stroke-width="1.4" />
-<rect x="555" y="560" width="1028" height="376" rx="18" fill="#fff" stroke="#d3dfe9" stroke-width="1.4" />
+<rect x="555" y="105" width="1028" height="525" rx="18" fill="#fff" stroke="#d3dfe9" stroke-width="1.4" />
+<rect x="555" y="650" width="1028" height="376" rx="18" fill="#fff" stroke="#d3dfe9" stroke-width="1.4" />
 <rect x="18" y="106" width="518" height="64" rx="17" fill="#f1f5f9" stroke="none" stroke-width="1" />
 <rect x="556" y="106" width="1026" height="64" rx="17" fill="#f1f5f9" stroke="none" stroke-width="1" />
-<rect x="556" y="561" width="1026" height="64" rx="17" fill="#f1f5f9" stroke="none" stroke-width="1" />
+<rect x="556" y="651" width="1026" height="64" rx="17" fill="#f1f5f9" stroke="none" stroke-width="1" />
 <rect x="35" y="122" width="46" height="36" rx="9" fill="#1f5e90" stroke="none" stroke-width="1" />
 <text x="58" y="147" font-size="23" font-weight="800" fill="#fff" text-anchor="middle" >01</text>
 <rect x="574" y="122" width="46" height="36" rx="9" fill="#1f5e90" stroke="none" stroke-width="1" />
 <text x="597" y="147" font-size="23" font-weight="800" fill="#fff" text-anchor="middle" >02</text>
-<rect x="574" y="578" width="46" height="36" rx="9" fill="#1f5e90" stroke="none" stroke-width="1" />
-<text x="597" y="603" font-size="23" font-weight="800" fill="#fff" text-anchor="middle" >03</text>
+<rect x="574" y="668" width="46" height="36" rx="9" fill="#1f5e90" stroke="none" stroke-width="1" />
+<text x="597" y="693" font-size="23" font-weight="800" fill="#fff" text-anchor="middle" >03</text>
 <text x="98" y="143" font-size="20" font-weight="800" fill="#1b3148" text-anchor="start" >PHYSICAL WINDING</text>
 <text x="98" y="163" font-size="13" font-weight="600" fill="#51677c" text-anchor="start" >7 external leads · 1–7 · cut: 4 / 5</text>
 <text x="637" y="143" font-size="20" font-weight="800" fill="#1b3148" text-anchor="start" >DELTA COMMUTATOR + WINDINGS</text>
-<text x="637" y="163" font-size="13" font-weight="600" fill="#51677c" text-anchor="start" >Visual winding outlines · 4–5–3–6–2–7 · A.7→B.1 · B.7→C.1 · C.7→A.1</text>
-<text x="637" y="600" font-size="20" font-weight="800" fill="#1b3148" text-anchor="start" >SAME WINDING — UNROLLED</text>
-<text x="637" y="623" font-size="13" font-weight="600" fill="#51677c" text-anchor="start" >An actual break separates terminal 4 from terminal 5</text>
+<text x="637" y="163" font-size="13" font-weight="600" fill="#51677c" text-anchor="start" >Start / Finish bushings · fixed contact order 4–5–3–6–2–7</text>
+<text x="637" y="690" font-size="20" font-weight="800" fill="#1b3148" text-anchor="start" >SAME WINDING — UNROLLED</text>
+<text x="637" y="713" font-size="13" font-weight="600" fill="#51677c" text-anchor="start" >An actual break separates terminal 4 from terminal 5</text>
 <text x="275" y="208" font-size="14" font-weight="750" fill="#51677c" text-anchor="middle" >LEADS FROM WINDING TOP</text>
 <path d="M67 227 V218 H487 V227" stroke="#5b6d7d" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
 <text x="80" y="252" font-size="20" font-weight="800" fill="#131b22" text-anchor="middle" >1</text>
@@ -107,7 +107,7 @@ svg{display:block;width:100%;height:auto;background:#f4f7fa;border:1px solid #cb
 <text x="277" y="894" font-size="12" font-weight="530" fill="#5c6f83" text-anchor="middle" >7 is the winding end · numbering is now 1 to 7.</text>
 <text x="1041" y="207" font-size="15" font-weight="750" fill="#455d72" text-anchor="middle" >THREE SELECTORS — ONE SHAFT</text>
 <path d="M910 226 H1183" stroke="#1d2b36" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-<!-- Three static winding silhouettes beneath the Delta commutator contact banks. Non-conductive diagram outlines only. -->
+<g transform="translate(0 90)"><!-- Three static winding silhouettes beneath the Delta commutator contact banks. Non-conductive diagram outlines only. -->
 <g id="phase-winding-silhouettes" aria-label="Three stylized winding bodies (non-electrical outlines)" fill="none">
 <g class="delta-winding-outline" id="outline-A">
 <path d="M 642 413 Q 649 403 668 405 Q 722 409 758 406 Q 823 403 859 412 L 859 477 Q 859 487 847 487 L 657 487 Q 642 487 642 474 Z" fill="#f6f9fc" stroke="#6f8799" stroke-width="2.3" stroke-linejoin="round"/>
@@ -128,30 +128,10 @@ svg{display:block;width:100%;height:auto;background:#f4f7fa;border:1px solid #cb
 <path d="M 1280 468 Q 1373 476 1470 468" stroke="#abbac7" stroke-width="1.6" opacity=".62" stroke-linecap="round"/>
 </g>
 </g>
-<!-- Fixed delta inter-phase cables: F of A to S of B; F of B to S of C; F of C back to S of A. -->
-<g id="delta-loop-links" fill="none" stroke="#263c50" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
-  <!-- A.7 connects to B.1 -->
-  <path id="delta-link-AF-BS" d="M858 351 H948"/>
-  <!-- B.7 connects to C.1 -->
-  <path id="delta-link-BF-CS" d="M1170 351 H1260"/>
-  <!-- C.7 returns across the top to A.1, completing the Delta loop -->
-  <path id="delta-link-CF-AS" d="M1482 295 V270 H636 V303"/>
-</g>
-<!-- Junction points for each external delta bushing -->
-<g id="delta-bushing-nodes" fill="#263c50">
-  <circle cx="948" cy="351" r="4.5"/>
-  <circle cx="1260" cy="351" r="4.5"/>
-  <circle cx="636" cy="303" r="4.5"/>
-</g>
-<g fill="#415b72" font-size="10.5" font-weight="750" text-anchor="middle">
-  <text x="901" y="343">A.7 → B.1</text>
-  <text x="1215" y="343">B.7 → C.1</text>
-  <text x="1020" y="259">C.7 → A.1  •  DELTA RETURN</text>
-</g>
 <!-- Fixed lead 1 for phase A goes directly to bushing A; independent of delta tap selector. -->
 <path d="M636 391 V303" stroke="#1e2b37" stroke-width="2.5" stroke-linecap="round" fill="none"/>
-<path d="M631 313 L636 303 L641 313" stroke="#1e2b37" stroke-width="2.5" stroke-linecap="round" fill="none"/>
-<text x="613" y="295" font-size="15" font-weight="800" fill="#1c4e78" text-anchor="middle">A</text>
+
+
 <text x="636" y="413" font-size="15" font-weight="750" fill="#425e76" text-anchor="middle">1</text>
 <rect x="675" y="282" width="196" height="20" rx="5" fill="#f2f5f9" stroke="#cad7e3" stroke-width="1" />
 <path d="M688 305 V371" stroke="#8b98a4" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" data-fixed="A-0"/>
@@ -182,8 +162,8 @@ svg{display:block;width:100%;height:auto;background:#f4f7fa;border:1px solid #cb
 <text x="776" y="470" font-size="12" font-weight="690" fill="#425e76" text-anchor="middle" id="phaseLabel-A">bridge 6 ↔ 3</text>
 <!-- Fixed lead 1 for phase B goes directly to bushing B; independent of delta tap selector. -->
 <path d="M948 391 V303" stroke="#1e2b37" stroke-width="2.5" stroke-linecap="round" fill="none"/>
-<path d="M943 313 L948 303 L953 313" stroke="#1e2b37" stroke-width="2.5" stroke-linecap="round" fill="none"/>
-<text x="948" y="291" font-size="15" font-weight="800" fill="#1c4e78" text-anchor="middle">B</text>
+
+
 <text x="948" y="413" font-size="15" font-weight="750" fill="#425e76" text-anchor="middle">1</text>
 <rect x="987" y="282" width="196" height="20" rx="5" fill="#f2f5f9" stroke="#cad7e3" stroke-width="1" />
 <path d="M1000 305 V371" stroke="#8b98a4" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" data-fixed="B-0"/>
@@ -214,8 +194,8 @@ svg{display:block;width:100%;height:auto;background:#f4f7fa;border:1px solid #cb
 <text x="1088" y="470" font-size="12" font-weight="690" fill="#425e76" text-anchor="middle" id="phaseLabel-B">bridge 6 ↔ 3</text>
 <!-- Fixed lead 1 for phase C goes directly to bushing C; independent of delta tap selector. -->
 <path d="M1260 391 V303" stroke="#1e2b37" stroke-width="2.5" stroke-linecap="round" fill="none"/>
-<path d="M1255 313 L1260 303 L1265 313" stroke="#1e2b37" stroke-width="2.5" stroke-linecap="round" fill="none"/>
-<text x="1260" y="291" font-size="15" font-weight="800" fill="#1c4e78" text-anchor="middle">C</text>
+
+
 <text x="1260" y="413" font-size="15" font-weight="750" fill="#425e76" text-anchor="middle">1</text>
 <rect x="1299" y="282" width="196" height="20" rx="5" fill="#f2f5f9" stroke="#cad7e3" stroke-width="1" />
 <path d="M1312 305 V371" stroke="#8b98a4" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" data-fixed="C-0"/>
@@ -244,7 +224,7 @@ svg{display:block;width:100%;height:auto;background:#f4f7fa;border:1px solid #cb
 <rect x="1342" y="424" width="116" height="33" rx="10" fill="#e7f0f8" stroke="none" stroke-width="1" />
 <text x="1400" y="447" font-size="15" font-weight="800" fill="#1d5b8a" text-anchor="middle" >PHASE C</text>
 <text x="1400" y="470" font-size="12" font-weight="690" fill="#425e76" text-anchor="middle" id="phaseLabel-C">bridge 6 ↔ 3</text>
-<rect x="1313" y="116" width="251" height="147" rx="16" fill="#f5f8fc" stroke="#c9d8e5" stroke-width="1.3" />
+</g><g id="jsonWiring" fill="none" stroke="#263c50" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></g><rect x="1313" y="116" width="251" height="147" rx="16" fill="#f5f8fc" stroke="#c9d8e5" stroke-width="1.3" />
 <text x="1330" y="141" font-size="12" font-weight="800" fill="#2a4359" text-anchor="start" >SELECTOR KNOB</text>
 <g id="rotor" class="rotor" style="transform-origin:1412px 193px;transform:rotate(0deg)">
 <circle cx="1412" cy="193" r="43" fill="#dce4ec" stroke="#718296" stroke-width="2.2" />
@@ -258,8 +238,8 @@ svg{display:block;width:100%;height:auto;background:#f4f7fa;border:1px solid #cb
 <text x="1517" y="169" font-size="11" font-weight="800" fill="#384c5d" text-anchor="middle" >POS.</text>
 <rect x="1488" y="177" width="61" height="44" rx="8" fill="#fff" stroke="#cad6e2" stroke-width="1.3" />
 <text x="1518" y="207" font-size="25" font-weight="850" fill="#161b21" text-anchor="middle" id="knobPos">3</text>
-<text x="1048" y="511" font-size="13" font-weight="750" fill="#1f5e90" text-anchor="middle" id="commStatus">POSITION 03 · bridge 6 – 3 · closed Delta: A.7–B.1, B.7–C.1, C.7–A.1</text>
-<path d="M648 792 H1078" stroke="#1c2730" stroke-width="4.2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<text x="1048" y="601" font-size="13" font-weight="750" fill="#1f5e90" text-anchor="middle" id="commStatus">POSITION 03 · bridge 6 – 3 · closed Delta: A.7–B.1, B.7–C.1, C.7–A.1</text>
+<g transform="translate(0 90)"><path d="M648 792 H1078" stroke="#1c2730" stroke-width="4.2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
 <path d="M1123 792 H1370" stroke="#1c2730" stroke-width="4.2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
 <path d="M648 792 V732" stroke="#20282e" stroke-width="3.1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
 <circle cx="648" cy="724" r="7" fill="#fff" stroke="#111820" stroke-width="2.1" />
@@ -302,7 +282,7 @@ svg{display:block;width:100%;height:auto;background:#f4f7fa;border:1px solid #cb
 <rect x="1335" y="866" width="98" height="32" rx="8" fill="#ffffff" stroke="#d1dae3" stroke-width="1" id="stepChip-5"/>
 <text x="1384" y="888" font-size="14" font-weight="760" fill="#394c60" text-anchor="middle" id="stepText-5">5: 5–4</text>
 <text x="800" y="956" font-size="11" font-weight="700" fill="#5e7183" text-anchor="middle" >TAPLAB / DELTA  ·  REVERSED PHYSICAL CONTACT ORDER</text>
-</svg><p class="note">Electrical behavior follows the five bridge pairs: 7–2, 2–6, 6–3, 3–5, and 5–4. Physical commutator wiring is reversed to 4–5–3–6–2–7. Lead 1 goes to bushings A, B, C respectively. Each winding has a cut between terminals 4 and 5. In the closed Delta, phase A terminal 7 connects to phase B terminal 1, phase B terminal 7 to phase C terminal 1, and phase C terminal 7 to phase A terminal 1. The selector bridges one numbered pair at each position. Drawing and electrical behavior are conceptual and are not yet manufacturer-certified.</p></main><script>
+</g></svg><p class="note">Conceptual off-circuit model. The winding sections 1–4 and 5–7 and selector bridge pairs are fixed. External bushings attach to terminal 1 (Start) or terminal 7 (Finish) junctions. Verify against approved manufacturer drawings before physical use.</p></main><script>
 'use strict';
 const PAIRS=[[7,2],[2,6],[6,3],[3,5],[5,4]];
 const X={2:810,3:912,4:1078,5:1123,6:1270,7:1370};
@@ -328,7 +308,7 @@ function render(){
  $('arcLabel').setAttribute('x',middle);
  $('arcLabel').setAttribute('y',Math.max(650,apex-8));
  $('arcLabel').textContent=`${position} · ${left} ↔ ${right}`;
- $('commStatus').textContent=`POSITION ${String(position).padStart(2,'0')} · bridge ${left} – ${right} · closed Δ: A.7→B.1, B.7→C.1, C.7→A.1`;
+ $('commStatus').textContent=`POSITION ${String(position).padStart(2,'0')} · bridge ${left} – ${right} · ${closureText(config)}`;
  $('knobPos').textContent=position;
  $('rotor').style.transform=`rotate(${(position-3)*36}deg)`;
  for(let i=1;i<=5;i++){
@@ -338,9 +318,9 @@ function render(){
  }
  for(const b of posButtons)b.setAttribute('aria-pressed',String(Number(b.dataset.pos)===position));
  $('svgStatus').textContent=`LIVE / POSITION ${String(position).padStart(2,'0')}`;
- $('tapDiagram').setAttribute('aria-label',`Delta tap changer position ${position}, bridge ${left} to ${right}, synchronized across phases A B C`);
+ $('tapDiagram').setAttribute('aria-label',`Delta tap changer position ${position}, bridge ${left} to ${right}, synchronized across phases A B C; ${closureText(config)}; bushings ${config.bushingEnd}`);
 }
-function setPos(p){if($('energized').checked)return;position=Math.min(5,Math.max(1,p));render()}
+function setPos(p){if($('energized').checked)return; if(!Number.isInteger(p)||p<1||p>5)throw Error('Tap position must be 1–5');position=p;config.tapPosition=p;render()}
 function stop(){if(playing!==null){clearInterval(playing);playing=null;} $('play').textContent='▶ Animate';}
 for(const b of posButtons)b.onclick=()=>setPos(Number(b.dataset.pos));
 $('prev').onclick=()=>setPos(position===1?5:position-1);
@@ -364,5 +344,51 @@ $('exportSvg').onclick=()=>{
  const blob=new Blob([data],{type:'image/svg+xml'});
  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`taplab-delta-position-${position}.svg`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
-render();
+
+const phases=['A','B','C'];
+const initial={format:'taplab-delta-1',side:'HV',connection:'D',bushingEnd:'F',closure:'forward',bushingAssignment:{A:'A',B:'B',C:'C'},windingDirection:'CCW',tapPosition:3};
+let config=structuredClone(initial);
+const mod3=n=>(n+3)%3;
+function normalize(raw){
+ if(!raw||typeof raw!=='object')throw Error('Expected JSON object');
+ if(raw.format==='vectorlab-1'){
+  const h=raw.hv;
+  if(h?.conn!=='D')throw Error('HV must be Delta');
+  if(!Array.isArray(h.coils)||h.coils.length!==3||!h.coils.every(c=>[1,-1].includes(c.lead)&&c.lead===h.coils[0].lead))throw Error('HV Delta requires a uniform Start or Finish reference');
+  if(![1,-1].includes(h.route)||!Array.isArray(h.map)||h.map.length!==3||!h.map.every(n=>Number.isInteger(n)&&n>=0&&n<3)||new Set(h.map).size!==3)throw Error('Invalid VectorLab route or bushing map');
+  if(![1,-1].includes(h.coils[0].dir)||!h.coils.every(c=>c.dir===h.coils[0].dir))throw Error('Mixed winding directions are not supported');
+  raw={...initial,bushingEnd:h.coils[0].lead===1?'S':'F',closure:h.route*h.coils[0].lead===1?'forward':'reverse',bushingAssignment:Object.fromEntries(phases.map((b,i)=>[b,phases[h.map[i]]])),windingDirection:h.coils[0].dir===-1?'CCW':'CW'};
+ }
+ if(raw.format!=='taplab-delta-1'||raw.side!=='HV'||raw.connection!=='D'||!['S','F'].includes(raw.bushingEnd))throw Error('Expected taplab-delta-1, HV Delta, Start or Finish bushings');
+ if(!['forward','reverse'].includes(raw.closure)||!['CW','CCW'].includes(raw.windingDirection)||!Number.isInteger(raw.tapPosition)||raw.tapPosition<1||raw.tapPosition>5)throw Error('Invalid closure, direction or tap position');
+ const m=raw.bushingAssignment;
+ if(!m||Object.keys(m).length!==3||!phases.every(b=>phases.includes(m[b]))||new Set(phases.map(b=>m[b])).size!==3)throw Error('Assign A/B/C bushings to three distinct winding limbs');
+ return {format:raw.format,side:'HV',connection:'D',bushingEnd:raw.bushingEnd,closure:raw.closure,bushingAssignment:Object.fromEntries(phases.map(b=>[b,m[b]])),windingDirection:raw.windingDirection,tapPosition:raw.tapPosition};
+}
+function links(c){return phases.map((a,i)=>[a,phases[mod3(i+(c.closure==='forward'?1:-1))]])}
+function closureText(c){return links(c).map(([a,b])=>`${a}.7→${b}.1`).join(' · ')}
+function drawExternal(){
+ const g=$('jsonWiring');g.replaceChildren();
+ const add=(tag,attrs,t)=>{const n=document.createElementNS(SVG_NS,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(t)n.textContent=t;g.append(n);return n};
+ const wires=links(config).map(([a,b],i)=>({x:858+312*phases.indexOf(a),u:636+312*phases.indexOf(b),y:278+i*28,a,b}));
+ // Vertical segments break at non-junction horizontal crossings.
+ for(const w of wires)for(const [x,end] of [[w.x,385],[w.u,393]]){
+  const cuts=wires.filter(q=>q!==w&&q.y>w.y&&q.y<end&&x>Math.min(q.x,q.u)&&x<Math.max(q.x,q.u)).map(q=>q.y).sort((a,b)=>a-b);
+  let y=w.y;for(const cut of cuts){add('path',{d:`M${x} ${y}V${cut-5}`});y=cut+5}add('path',{d:`M${x} ${y}V${end}`});
+ }
+ for(const w of wires){add('path',{d:`M${w.x} ${w.y}H${w.u}`});add('text',{x:(w.x+w.u)/2,y:w.y-5,fill:'#415b72',stroke:'none','font-size':11,'font-weight':750,'text-anchor':'middle'},`${w.a}.7 → ${w.b}.1`);}
+ for(const b of phases){const start=config.bushingEnd==='S',x=(start?636:858)+312*phases.indexOf(config.bushingAssignment[b]),y=365, bx=x+(start?-22:22);add('path',{d:`M${x} ${y}H${bx}`});add('circle',{cx:x,cy:y,r:4,fill:'#263c50',stroke:'none'});add('circle',{cx:bx,cy:y,r:5,fill:'white'});add('text',{x:bx,y:354,fill:'#1c4e78',stroke:'none','font-size':15,'font-weight':800,'text-anchor':'middle'},b);}
+ $('tapDiagram').setAttribute('aria-label',`HV Delta, ${closureText(config)}, ${config.bushingEnd} bushings ${phases.map(b=>b+'='+config.bushingAssignment[b]+(config.bushingEnd==='S'?'.1':'.7')).join(', ')}`);
+}
+function install(raw){if($('energized').checked)throw Error('Cannot reconfigure while energized');const next=normalize(raw);stop();config=next;position=next.tapPosition;drawExternal();render();$('jsonText').value=JSON.stringify(config,null,2);$('jsonStatus').textContent=`Loaded · ${closureText(config)} · ${config.windingDirection} · ${config.bushingEnd==='S'?'Start':'Finish'}-side bushings`}
+function report(fn){try{fn()}catch(e){$('jsonStatus').textContent='Rejected: '+e.message}}
+$('applyJSON').onclick=()=>report(()=>install(JSON.parse($('jsonText').value)));
+$('openJSON').onclick=()=>{if(!$('energized').checked)$('jsonFile').click()};
+$('jsonFile').onchange=async e=>{try{const file=e.target.files[0];if(file){const raw=JSON.parse(await file.text());install(raw)}}catch(err){$('jsonStatus').textContent='Rejected: '+err.message}finally{e.target.value=''}};
+$('saveJSON').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(config,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='taplab-delta-config.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+$('exampleJSON').onclick=()=>report(()=>install({...initial,closure:'reverse',bushingAssignment:{A:'B',B:'C',C:'A'}}));
+$('energized').addEventListener('change',()=>{for(const id of ['applyJSON','openJSON','exampleJSON'])$(id).disabled=$('energized').checked});
+window.TapLab={load:install,get:()=>structuredClone(config),setPosition:setPos};
+install(initial);
+
 </script></body></html>
