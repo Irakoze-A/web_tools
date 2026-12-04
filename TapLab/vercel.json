@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "node build-library.cjs",
+  "outputDirectory": "dist",
+  "headers": [{"source": "/taplab-library.json", "headers": [{"key": "Cache-Control", "value": "no-cache"}]}]
+}

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TapLab · Workshop V63</title>
+<title>TapLab · Workshop V64</title>
 <style>
 :root{--ink:#18283d;--muted:#687d92;--line:#dbe4ec;--bg:#eef2f6;--paper:#c1a277;--blue:#216baa;--orange:#cd7a23;--surface:#fff}
 *{box-sizing:border-box}html,body{margin:0;height:100%;font:14px/1.48 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:var(--bg)}
@@ -35,7 +35,7 @@ button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 </head><body>
 <div class="app">
-<header class="topbar"><div class="brand">TapLab <span>Workshop · V63</span></div><div class="topright"><button class="langbutton" id="en" aria-pressed="true">EN</button><button class="langbutton" id="tr" aria-pressed="false">TR</button></div></header>
+<header class="topbar"><div class="brand">TapLab <span>Workshop · V64</span></div><div class="topright"><button class="langbutton" id="en" aria-pressed="true">EN</button><button class="langbutton" id="tr" aria-pressed="false">TR</button></div></header>
 <div class="content"><main class="viewport">
 <canvas id="scene" aria-label="Interactive Three.js scene of three transformer windings and outgoing leads"></canvas>
 <div class="overlay"><div class="kicker" data-en="WORKSHOP · TRANSFORMER CONNECTIONS" data-tr="ATÖLYE · TRANSFORMATÖR BAĞLANTILARI">WORKSHOP · TRANSFORMER CONNECTIONS</div><h1 id="projectTitle">TapLab</h1><p data-en="Select an approved vector-group design from your folder." data-tr="Klasörünüzden onaylı bağlantı grubu tasarımını seçin.">Select an approved vector-group design from your folder.</p></div>
@@ -74,7 +74,7 @@ button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus
 </section>
 <section class="section"><h2 data-en="Common junctions" data-tr="Ortak bağlantılar">Common junctions</h2><select id="busSide"><option>LV</option><option>HV</option></select><button id="newBus" data-en="Create busbar / junction" data-tr="Bara / bağlantı oluştur">Create busbar / junction</button><select id="busPick"></select><input id="busName" placeholder="Busbar name"><button id="renameBus">Rename / Yeniden adlandır</button><div id="busMembers" style="max-height:175px;overflow:auto"></div><label>Elevation / Yükseklik <input id="busY" type="number" step=".05" min="5.1" max="6.8"></label><label>Depth / Derinlik <input id="busZ" type="number" step=".05" min="-1.85" max="1.85"></label><label>Width / Genişlik <input id="busW" type="number" step=".02" min=".10" max=".45"></label><label>Thickness / Kalınlık <input id="busT" type="number" step=".01" min=".03" max=".15"></label><button id="applyBus">Apply geometry / Uygula</button><button id="deleteBus">Delete junction / Sil</button><div id="busStatus" aria-live="polite"></div></section><section class="section"><h2>HV / LV bushings</h2><div id="bushingEditor"></div><input id="bushingName" placeholder="Custom name (optional)"><div class="segment"><button id="addHV">+ HV</button><button id="addLV">+ LV</button><button id="removeB">Remove / Sil</button></div><select id="bushingPick"></select></section><div class="note"><b data-en="Model scope" data-tr="Model kapsamı">Model scope</b><div data-en="Original cylindrical windings and bushings are preserved. HV Star uses S phase exits and regulated F neutral outputs. HV Delta uses the 1–4–5–3–6–2–7 winding exit order. LV Delta has three intermediate copper junctions, each with one bushing riser. Blocked junctions are withheld and listed in the diagnostic report. All dimensions are illustrative model units; real insulation and bending clearances require engineering verification." data-tr="Orijinal silindirik sargılar ve buşingler korunmuştur. YG yıldızda fazlar S ucundan, nötr kademeli F çıkışından bağlanır. YG üçgende uç sırası 1–4–5–3–6–2–7'dir. AG üçgende üç ara bakır bağlantı ve her buşing için tek çıkış vardır. Çizilemeyen bağlantılar denetim raporunda gösterilir. Boyutlar temsilidir; gerçek yalıtım ve büküm mesafeleri mühendislik kontrolü gerektirir.">Original cylindrical windings and bushings are preserved. HV Star uses S phase exits and regulated F neutral outputs. HV Delta uses the 1–4–5–3–6–2–7 winding exit order. LV Delta has three intermediate copper junctions, each with one bushing riser. Blocked junctions are withheld and listed in the diagnostic report. All dimensions are illustrative model units; real insulation and bending clearances require engineering verification.</div></div>
 </details></aside></div>
-<footer class="footer">TapLab · V63 · workshop design library · preliminary equipment ratings</footer>
+<footer class="footer">TapLab · V64 · workshop design library · preliminary equipment ratings</footer>
 </div>
 <script type="module">
 let THREE, OrbitControls;
@@ -1283,7 +1283,7 @@ function wiringAudit(){
  const expected=automaticPlan?{regular:automaticPlan.regular.map(([from,to])=>({from,to})),extra:automaticPlan.extra.map(e=>({from:e.a,to:e.b,kind:e.kind})),lvJunctions:structuredClone(automaticPlan.lvJunctions||[]),neutralMembers:[...automaticPlan.neutral],neutralBushing:automaticPlan.neutralBushing,hvNeutralMembers:automaticPlan.hvNeutral||[],hvNeutralBushing:automaticPlan.hvNeutralBushing||null}:null;
  const rendered=[...assigned.filter(e=>e.status==='Routed').map(e=>({...e,rendering:'standard route'})),...previewAudit.filter(e=>e.status==='preview drawn')];
  const terminals=Object.fromEntries([...bushingParts].map(([id,p])=>{const endpoint='B:'+id;return [id,{side:p.side,position:autoPoint(endpoint,'bushing')?.toArray(),drawnConnections:rendered.filter(e=>(e.to===endpoint && (e.kind==='HV bushing'||e.kind==='HV neutral'||e.kind==='LV bushing'||e.kind==='LV delta riser'||e.kind==='LV neutral'||e.from.startsWith('LV:')||e.from.startsWith('BUS:')))).map(e=>({from:e.from,to:e.to,status:e.status}))}]}));
- return {format:'taplab-3d-wiring-audit-1',version:'V63',input:importedRaw,normalizedDelta:deltaConfig,tapType:state.tapType,tapAssemblies:scene.children.filter(o=>o.userData?.tapAssembly).map(o=>o.userData.tapType),tapPosition:state.tapPosition,expected,diagnostics:lastDiagnostics,terminalCapacity:automaticPlan?.capacity||null,assigned,previewAttempts:previewAudit,renderedConnections:rendered,bushings:terminals,hvTerminals:window.TapLabThree.getHVTerminals(),lvTerminals:window.TapLabThree.getLVTerminals(),selectorPins:window.TapLabThree.getTapPins(),manualBusbars:window.TapLabThree.getBusbars(),routingReport:Object.fromEntries(routingReport),warnings:Object.entries(terminals).filter(([id,p])=>!p.drawnConnections.length).map(([id])=>'No recorded drawn cable at bushing '+id),limitations:'Illustrative geometry and conservative envelope checks only; not certified insulation or production clearances. Rendered paths are tracked, not proof of browser visibility.'};
+ return {format:'taplab-3d-wiring-audit-1',version:'V64',input:importedRaw,normalizedDelta:deltaConfig,tapType:state.tapType,tapAssemblies:scene.children.filter(o=>o.userData?.tapAssembly).map(o=>o.userData.tapType),tapPosition:state.tapPosition,expected,diagnostics:lastDiagnostics,terminalCapacity:automaticPlan?.capacity||null,assigned,previewAttempts:previewAudit,renderedConnections:rendered,bushings:terminals,hvTerminals:window.TapLabThree.getHVTerminals(),lvTerminals:window.TapLabThree.getLVTerminals(),selectorPins:window.TapLabThree.getTapPins(),manualBusbars:window.TapLabThree.getBusbars(),routingReport:Object.fromEntries(routingReport),warnings:Object.entries(terminals).filter(([id,p])=>!p.drawnConnections.length).map(([id])=>'No recorded drawn cable at bushing '+id),limitations:'Illustrative geometry and conservative envelope checks only; not certified insulation or production clearances. Rendered paths are tracked, not proof of browser visibility.'};
 }
 $('#exportAudit').onclick=()=>{if(!scene||document.body.dataset.scene!=='ready'){ $('#auditStatus').textContent='3D scene not ready';return;}const data=wiringAudit();const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='TapLab_V59_Actual_Wiring.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('#auditStatus').textContent=data.renderedConnections.length+' recorded drawn connections. '+data.warnings.join('; ');};
 
@@ -1429,21 +1429,32 @@ function directoryJsonLinks(html,dir){
  return [...found].map(([name,url])=>({name,url}));
 }
 async function discoverDesigns(pageUrl=location.href,fetcher=fetch){
- const dir=new URL('./',pageUrl);if(!['http:','https:'].includes(dir.protocol))throw Error('Open TapLab with VS Code Go Live.');
- // Prefer directory listing; the optional Python launcher intentionally disables it and exposes /api/designs.
- let links;try{
+ const dir=new URL('./',pageUrl);if(!['http:','https:'].includes(dir.protocol))throw Error('Open TapLab with Go Live or Vercel.');
+ let links,errors=[];
+ // Live Server: always prefer the live listing so newly added local files appear immediately.
+ try{
   const r=await fetcher(dir.href,{cache:'no-store',headers:{Accept:'text/html'}});if(!r.ok)throw Error('Directory HTTP '+r.status);
-  links=directoryJsonLinks(await r.text(),dir);
+  links=directoryJsonLinks(await r.text(),dir).filter(x=>x.name!=='taplab-library.json');
  }catch(listError){
-  try{const r=await fetcher(new URL('api/designs',dir).href,{cache:'no-store'});if(!r.ok)throw Error('No API');const data=await r.json();if(!Array.isArray(data.entries)||!Array.isArray(data.errors))throw Error('Invalid API response');return data;}
-  catch{throw listError;}
+  // Vercel: deployment creates a static manifest from the repository folder.
+  try{
+   const r=await fetcher(new URL('taplab-library.json',dir).href,{cache:'no-store'});if(!r.ok)throw Error('Library HTTP '+r.status);
+   const data=await r.json();if(data?.format!=='taplab-library-1'||!Array.isArray(data.files))throw Error('Invalid library index');
+   const names=[...new Set(data.files)];
+   if(names.some(n=>typeof n!=='string'||! /\.json$/i.test(n)||n.includes('/')||n.includes('\\')||n==='taplab-library.json'))throw Error('Invalid library filename');
+   links=names.map(name=>({name,url:new URL(encodeURIComponent(name),dir).href}));
+   errors=Array.isArray(data.skipped)?data.skipped.filter(x=>typeof x?.name==='string'&&typeof x?.error==='string'):[];
+  }catch(indexError){
+   try{const r=await fetcher(new URL('api/designs',dir).href,{cache:'no-store'});if(!r.ok)throw Error('No API');const data=await r.json();if(!Array.isArray(data.entries)||!Array.isArray(data.errors))throw Error('Invalid API response');return data;}
+   catch{throw Error('No directory listing or generated library index. Deploy with build-library.cjs and vercel.json. ('+indexError.message+')');}
+  }
  }
  const results=await Promise.all(links.map(async ({name,url})=>{try{
   const r=await fetcher(url,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const body=await r.text();if(new TextEncoder().encode(body).length>2000000)throw Error('file exceeds 2 MB');return {name,raw:JSON.parse(body.replace(/^\uFEFF/,''))};
  }catch(e){return {name,error:e.message};}}));
- return {entries:results.filter(x=>!('error'in x)),errors:results.filter(x=>'error'in x)};
+ return {entries:results.filter(x=>!('error'in x)),errors:[...errors,...results.filter(x=>'error'in x)]};
 }
-async function scanLibrary(){const epoch=++scanEpoch;$('#libraryStatus').textContent=trText('Scanning folder…','Klasör taranıyor…');try{const data=await discoverDesigns();if(epoch===scanEpoch)setLibrary(data.entries,data.errors);}catch(e){if(epoch===scanEpoch){$('#libraryStatus').textContent=trText('Cannot scan this folder. Use VS Code Go Live with directory listing enabled; keep TapLab.html (not index.html). ','Klasör taranamadı. VS Code Go Live ve klasör listeleme kullanın; dosya adı TapLab.html olmalı. ')+e.message;}}}
+async function scanLibrary(){const epoch=++scanEpoch;$('#libraryStatus').textContent=trText('Scanning design library…','Tasarım kütüphanesi taranıyor…');try{const data=await discoverDesigns();if(epoch===scanEpoch)setLibrary(data.entries,data.errors);}catch(e){if(epoch===scanEpoch){$('#libraryStatus').textContent=trText('Cannot load design library. ','Tasarım kütüphanesi yüklenemedi. ')+e.message;}}}
 function setupWorkshop(){
  $('#designGroup').onchange=()=>{if(!$('#designGroup').value){$('#designGroup').value=selectedDesign?.group||'';return;}fillVariants();loadSelected();};$('#designFile').onchange=loadSelected;$('#refreshLibrary').onclick=scanLibrary;
  for(const id of ['ratedPower','ratedHV','ratedLV','tapDrop','hvUm','lvUm'])$('#'+id).addEventListener('input',()=>{ratingInputsEdited=true;});
