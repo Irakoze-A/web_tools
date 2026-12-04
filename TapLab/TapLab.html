@@ -370,7 +370,7 @@ let coverWidth=7.18;
 // Retain a minimum 0.90 model-unit center-to-edge margin, and limit pitch
 // growth to 0.30 units so the existing routing corridors remain practical.
 function bushingRowLayout(side,count,width){
- const nominalPitch=2.37,edgeMargin=.90,maxHVPitch=2.67;
+ const nominalPitch=2.37,edgeMargin=.70,maxHVPitch=2.9;
  const pitch=side==='HV'&&count>1?Math.max(nominalPitch,Math.min(maxHVPitch,(width-2*edgeMargin)/(count-1))):nominalPitch;
  return Array.from({length:count},(_,i)=>((count-1)/2-i)*pitch);
 }
