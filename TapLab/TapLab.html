@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TapLab · Workshop V66</title>
+<title>TapLab · Workshop V67</title>
 <style>
 :root{--ink:#18283d;--muted:#687d92;--line:#dbe4ec;--bg:#eef2f6;--paper:#c1a277;--blue:#216baa;--orange:#cd7a23;--surface:#fff}
 *{box-sizing:border-box}html,body{margin:0;height:100%;font:14px/1.48 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:var(--bg)}
@@ -41,11 +41,21 @@ button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus
 .viewport.touch-viewer .tip{display:none}
 .viewport.touch-scroll #scene{touch-action:pan-y pinch-zoom;cursor:auto}
 @media (pointer:coarse){#scene{touch-action:pan-y pinch-zoom;cursor:auto}}
+/* V67: mobile header occupies its own row, never the canvas. */
+@media (max-width:850px), (pointer:coarse){
+ .viewport{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);height:calc(min(69vh,610px) + 72px);min-height:467px;flex-shrink:0}
+ .viewport>.overlay{position:relative;inset:auto;grid-area:1/1;min-width:0;padding:10px 12px;border-bottom:1px solid var(--line);background:#f7fafc;z-index:2}
+ .viewport>.overlay p{max-width:none;overflow-wrap:anywhere;font-size:11px}
+ .viewport>.overlay #projectTitle{font-size:19px;margin:2px 0}
+ .viewport>#scene{grid-area:2/1;width:100%;height:100%;min-height:0;min-width:0}
+ .viewport>.loading{position:relative;inset:auto;grid-area:2/1;min-height:0}
+}
+@media (max-width:560px){.viewport{height:calc(59vh + 72px);min-height:417px}.viewport>.overlay .kicker{font-size:9px;letter-spacing:1px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 </head><body>
 <div class="app">
-<header class="topbar"><div class="brand">TapLab <span>Workshop · V66</span></div><div class="topright"><button class="langbutton" id="en" aria-pressed="true">EN</button><button class="langbutton" id="tr" aria-pressed="false">TR</button></div></header>
+<header class="topbar"><div class="brand">TapLab <span>Workshop · V67</span></div><div class="topright"><button class="langbutton" id="en" aria-pressed="true">EN</button><button class="langbutton" id="tr" aria-pressed="false">TR</button></div></header>
 <div class="content"><main class="viewport">
 <canvas id="scene" aria-label="Interactive Three.js scene of three transformer windings and outgoing leads"></canvas>
 <div class="overlay"><div class="kicker" data-en="WORKSHOP · TRANSFORMER CONNECTIONS" data-tr="ATÖLYE · TRANSFORMATÖR BAĞLANTILARI">WORKSHOP · TRANSFORMER CONNECTIONS</div><h1 id="projectTitle">TapLab</h1><p data-en="Select an approved vector-group design from your folder." data-tr="Klasörünüzden onaylı bağlantı grubu tasarımını seçin.">Select an approved vector-group design from your folder.</p></div>
@@ -84,7 +94,7 @@ button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus
 </section>
 <section class="section"><h2 data-en="Common junctions" data-tr="Ortak bağlantılar">Common junctions</h2><select id="busSide"><option>LV</option><option>HV</option></select><button id="newBus" data-en="Create busbar / junction" data-tr="Bara / bağlantı oluştur">Create busbar / junction</button><select id="busPick"></select><input id="busName" placeholder="Busbar name"><button id="renameBus">Rename / Yeniden adlandır</button><div id="busMembers" style="max-height:175px;overflow:auto"></div><label>Elevation / Yükseklik <input id="busY" type="number" step=".05" min="5.1" max="6.8"></label><label>Depth / Derinlik <input id="busZ" type="number" step=".05" min="-1.85" max="1.85"></label><label>Width / Genişlik <input id="busW" type="number" step=".02" min=".10" max=".45"></label><label>Thickness / Kalınlık <input id="busT" type="number" step=".01" min=".03" max=".15"></label><button id="applyBus">Apply geometry / Uygula</button><button id="deleteBus">Delete junction / Sil</button><div id="busStatus" aria-live="polite"></div></section><section class="section"><h2>HV / LV bushings</h2><div id="bushingEditor"></div><input id="bushingName" placeholder="Custom name (optional)"><div class="segment"><button id="addHV">+ HV</button><button id="addLV">+ LV</button><button id="removeB">Remove / Sil</button></div><select id="bushingPick"></select></section><div class="note"><b data-en="Model scope" data-tr="Model kapsamı">Model scope</b><div data-en="Original cylindrical windings and bushings are preserved. HV Star uses S phase exits and regulated F neutral outputs. HV Delta uses the 1–4–5–3–6–2–7 winding exit order. LV Delta has three intermediate copper junctions, each with one bushing riser. Blocked junctions are withheld and listed in the diagnostic report. All dimensions are illustrative model units; real insulation and bending clearances require engineering verification." data-tr="Orijinal silindirik sargılar ve buşingler korunmuştur. YG yıldızda fazlar S ucundan, nötr kademeli F çıkışından bağlanır. YG üçgende uç sırası 1–4–5–3–6–2–7'dir. AG üçgende üç ara bakır bağlantı ve her buşing için tek çıkış vardır. Çizilemeyen bağlantılar denetim raporunda gösterilir. Boyutlar temsilidir; gerçek yalıtım ve büküm mesafeleri mühendislik kontrolü gerektirir.">Original cylindrical windings and bushings are preserved. HV Star uses S phase exits and regulated F neutral outputs. HV Delta uses the 1–4–5–3–6–2–7 winding exit order. LV Delta has three intermediate copper junctions, each with one bushing riser. Blocked junctions are withheld and listed in the diagnostic report. All dimensions are illustrative model units; real insulation and bending clearances require engineering verification.</div></div>
 </details></aside></div>
-<footer class="footer">TapLab · V66 · workshop design library · preliminary equipment ratings</footer>
+<footer class="footer">TapLab · V67 · workshop design library · preliminary equipment ratings</footer>
 </div>
 <script type="module">
 let THREE, OrbitControls;
@@ -356,6 +366,15 @@ const COVER_Y=6.08, HV_ROW_Z=-1.08, LV_ROW_Z=1.18;
 const bushingKitHolder={kit:null};
 const bushingNames={HV:['HVA','HVB','HVC'],LV:['LVA','LVB','LVC']};
 let coverWidth=7.18;
+// V67: widen YG only, without resizing the cover or shifting the AG row.
+// Retain a minimum 0.90 model-unit center-to-edge margin, and limit pitch
+// growth to 0.30 units so the existing routing corridors remain practical.
+function bushingRowLayout(side,count,width){
+ const nominalPitch=2.37,edgeMargin=.90,maxHVPitch=2.67;
+ const pitch=side==='HV'&&count>1?Math.max(nominalPitch,Math.min(maxHVPitch,(width-2*edgeMargin)/(count-1))):nominalPitch;
+ return Array.from({length:count},(_,i)=>((count-1)/2-i)*pitch);
+}
+
 function addUnconnectedBushings(){
  labelOcclusionDirty=true;
  disposeGroup(groupHVBushings);disposeGroup(groupLVBushings);groupBushings.remove(groupHVBushings,groupLVBushings);disposeGroup(groupBushings);bushingParts.clear();coverMeshes=[];
@@ -364,7 +383,8 @@ function addUnconnectedBushings(){
  for(const z of [-1.80,1.96])coverMeshes.push(hardwareBox(groupBushings,V([0,COVER_Y-.07,z]),coverWidth,.13,.07,0x8394a4));
  const kit=createTapLabBushingKit(THREE);
  for(const side of ['HV','LV']){const names=bushingNames[side],hv=side==='HV',z=hv?HV_ROW_Z:LV_ROW_Z,g=hv?groupHVBushings:groupLVBushings;
- names.forEach((id,i)=>{const x=((names.length-1)/2-i)*2.37,part=hv?kit.createHV(currentRatings?.profile||{height:1.95,sheds:3}):kit.createLV({scale:1});part.position.set(x,COVER_Y+.08,z);part.userData.terminal=id;g.add(part);
+ const rowX=bushingRowLayout(side,names.length,coverWidth);
+ names.forEach((id,i)=>{const x=rowX[i],part=hv?kit.createHV(currentRatings?.profile||{height:1.95,sheds:3}):kit.createLV({scale:1});part.position.set(x,COVER_Y+.08,z);part.userData.terminal=id;g.add(part);
  const stud=new THREE.Mesh(new THREE.CylinderGeometry(hv?.075:.14,hv?.075:.14,.34,24),new THREE.MeshStandardMaterial({color:0xb98a46,metalness:.65,roughness:.35}));stud.position.y=-.25;part.add(stud);
  const terminalY=hv?(part.userData.externalTerminalY+.08):1.92;
  const tag=registerManagedLabel(makeEquipmentLabel(bushingLabelLines(id,side),hv),{spaceObject:g,localPoint:[x,COVER_Y+terminalY,z],ignoreObject:part});tag.userData.labelKind='bushing';tag.userData.labelSide=side;tag.position.set(x,COVER_Y+terminalY+.43,z);tag.scale.set(currentRatings?1.75:.82,currentRatings?.64:.39,1);g.add(tag);bushingParts.set(id,{group:part,side,internalPosition:[x,COVER_Y-.34,z],terminalPosition:[x,COVER_Y+terminalY,z],sheds:hv?part.userData.sheds:2});});}
@@ -1317,7 +1337,7 @@ function wiringAudit(){
  const expected=automaticPlan?{regular:automaticPlan.regular.map(([from,to])=>({from,to})),extra:automaticPlan.extra.map(e=>({from:e.a,to:e.b,kind:e.kind})),lvJunctions:structuredClone(automaticPlan.lvJunctions||[]),neutralMembers:[...automaticPlan.neutral],neutralBushing:automaticPlan.neutralBushing,hvNeutralMembers:automaticPlan.hvNeutral||[],hvNeutralBushing:automaticPlan.hvNeutralBushing||null}:null;
  const rendered=[...assigned.filter(e=>e.status==='Routed').map(e=>({...e,rendering:'standard route'})),...previewAudit.filter(e=>e.status==='preview drawn')];
  const terminals=Object.fromEntries([...bushingParts].map(([id,p])=>{const endpoint='B:'+id;return [id,{side:p.side,position:autoPoint(endpoint,'bushing')?.toArray(),drawnConnections:rendered.filter(e=>(e.to===endpoint && (e.kind==='HV bushing'||e.kind==='HV neutral'||e.kind==='LV bushing'||e.kind==='LV delta riser'||e.kind==='LV neutral'||e.from.startsWith('LV:')||e.from.startsWith('BUS:')))).map(e=>({from:e.from,to:e.to,status:e.status}))}]}));
- return {format:'taplab-3d-wiring-audit-1',version:'V66',input:importedRaw,normalizedDelta:deltaConfig,tapType:state.tapType,tapAssemblies:scene.children.filter(o=>o.userData?.tapAssembly).map(o=>o.userData.tapType),tapPosition:state.tapPosition,expected,diagnostics:lastDiagnostics,terminalCapacity:automaticPlan?.capacity||null,assigned,previewAttempts:previewAudit,renderedConnections:rendered,bushings:terminals,hvTerminals:window.TapLabThree.getHVTerminals(),lvTerminals:window.TapLabThree.getLVTerminals(),selectorPins:window.TapLabThree.getTapPins(),manualBusbars:window.TapLabThree.getBusbars(),routingReport:Object.fromEntries(routingReport),warnings:Object.entries(terminals).filter(([id,p])=>!p.drawnConnections.length).map(([id])=>'No recorded drawn cable at bushing '+id),limitations:'Illustrative geometry and conservative envelope checks only; not certified insulation or production clearances. Rendered paths are tracked, not proof of browser visibility.'};
+ return {format:'taplab-3d-wiring-audit-1',version:'V67',input:importedRaw,normalizedDelta:deltaConfig,tapType:state.tapType,tapAssemblies:scene.children.filter(o=>o.userData?.tapAssembly).map(o=>o.userData.tapType),tapPosition:state.tapPosition,expected,diagnostics:lastDiagnostics,terminalCapacity:automaticPlan?.capacity||null,assigned,previewAttempts:previewAudit,renderedConnections:rendered,bushings:terminals,hvTerminals:window.TapLabThree.getHVTerminals(),lvTerminals:window.TapLabThree.getLVTerminals(),selectorPins:window.TapLabThree.getTapPins(),manualBusbars:window.TapLabThree.getBusbars(),routingReport:Object.fromEntries(routingReport),warnings:Object.entries(terminals).filter(([id,p])=>!p.drawnConnections.length).map(([id])=>'No recorded drawn cable at bushing '+id),limitations:'Illustrative geometry and conservative envelope checks only; not certified insulation or production clearances. Rendered paths are tracked, not proof of browser visibility.'};
 }
 $('#exportAudit').onclick=()=>{if(!scene||document.body.dataset.scene!=='ready'){ $('#auditStatus').textContent='3D scene not ready';return;}const data=wiringAudit();const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='TapLab_V59_Actual_Wiring.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('#auditStatus').textContent=data.renderedConnections.length+' recorded drawn connections. '+data.warnings.join('; ');};
 
@@ -1363,8 +1383,8 @@ const WINDING_SCALE=1.025;
 for(const g of [groupWindings,groupLVWindings,groupLeads,groupLVLeads,groupLabels,groupBoards])g.scale.set(WINDING_SCALE,1,WINDING_SCALE);
 const paper=createPaperMap();for(const p of ['A','B','C'])buildWinding(p,coords[p],paper);addBoards();groupBoards.visible=state.showSupport;rebuildLeads();addLVWindings();addUnconnectedBushings();rebuildTap();updateCover();applyLabelMode();
 raycaster=new THREE.Raycaster();mouse=new THREE.Vector2();let down=null;renderer.domElement.addEventListener('pointerdown',e=>{down=mobileViewer&&!touchOrbitActive?null:[e.clientX,e.clientY]});renderer.domElement.addEventListener('pointercancel',()=>{down=null;});renderer.domElement.addEventListener('pointerup',e=>{const start=down;down=null;if((mobileViewer&&!touchOrbitActive)||!start||Math.hypot(e.clientX-start[0],e.clientY-start[1])>5)return;const rect=renderer.domElement.getBoundingClientRect();mouse.x=(e.clientX-rect.left)/rect.width*2-1;mouse.y=-(e.clientY-rect.top)/rect.height*2+1;raycaster.setFromCamera(mouse,camera);const hits=raycaster.intersectObjects(hitMeshes,false);if(hits.length){const {phase,lead}=hits[0].object.userData;setChoice('phase',phase);setChoice('lead',lead);$('#wireLead').value=phase+':'+lead;refreshDestinations();}});
-const ro=new ResizeObserver(()=>resize());ro.observe(renderer.domElement.parentElement);resize();setView('iso',false);$('#loading').hidden=true;document.body.dataset.scene='ready';animate();}
-function resize(){if(!renderer)return;const el=renderer.domElement.parentElement,w=el.clientWidth,h=el.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+const ro=new ResizeObserver(()=>resize());ro.observe(renderer.domElement.parentElement);ro.observe(renderer.domElement);resize();setView('iso',false);$('#loading').hidden=true;document.body.dataset.scene='ready';animate();}
+function resize(){if(!renderer)return;const el=renderer.domElement,w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
 const views={iso:[12,10,13],front:[0,7.2,17.8],top:[0,21,.01],back:[0,7.2,-17.8],exits:[2.5,8.0,-11.5]};
 function setView(view,tween=true){if(!camera)return;state.currentView=view;const v=views[view];camera.position.set(...v);controls.target.set(0,view==='exits'?5.2:4.35,0);controls.update();$$('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));applyLabelMode();}
 $$('[data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));

@@ -1,0 +1,1483 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TapLab · Workshop V66</title>
+<style>
+:root{--ink:#18283d;--muted:#687d92;--line:#dbe4ec;--bg:#eef2f6;--paper:#c1a277;--blue:#216baa;--orange:#cd7a23;--surface:#fff}
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:14px/1.48 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:var(--bg)}
+button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #82b4ef;outline-offset:2px}
+.app{height:100vh;height:100dvh;display:flex;flex-direction:column;min-height:560px}
+.topbar{height:61px;flex:none;background:#182d46;color:white;display:flex;align-items:center;justify-content:space-between;padding:0 20px;gap:12px}
+.brand{font-weight:800;font-size:21px;letter-spacing:-.6px}.brand span{font-weight:450;font-size:13px;opacity:.66;margin-left:8px}
+.topright{display:flex;align-items:center;gap:8px}.langbutton{background:#273f59;color:white;border:1px solid #536982;padding:6px 10px;border-radius:6px}.langbutton[aria-pressed=true]{background:white;color:#20334d}
+.content{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 350px;min-height:0;gap:12px;padding:12px;max-width:1800px;width:100%;margin:auto}
+.viewport{position:relative;background:linear-gradient(#f7fafc,#e9eff5);border:1px solid var(--line);border-radius:13px;overflow:hidden;min-width:0;min-height:0}
+#scene{width:100%;height:100%;display:block;touch-action:none;cursor:grab}#scene:active{cursor:grabbing}
+.overlay{position:absolute;top:16px;left:17px;pointer-events:none;z-index:2}.kicker{color:#306792;font-size:10px;letter-spacing:1.5px;font-weight:800;text-transform:uppercase}.overlay h1{font-size:19px;margin:4px 0;line-height:1.15}.overlay p{margin:0;color:#667b8f;font-size:12px;max-width:410px}
+.v-actions{position:absolute;left:14px;bottom:15px;display:flex;gap:6px;z-index:4;flex-wrap:wrap}.v-actions button,.download-btn{padding:7px 11px;border:1px solid #c9d8e5;background:#fff;color:#29455f;border-radius:7px;font-size:12px;font-weight:650}.v-actions button:hover,.download-btn:hover{background:#e6f1fb}.v-actions button[aria-pressed=true]{background:#e6f0fb;border-color:#6fa0d2;color:#1d5e97}
+.tip{position:absolute;right:15px;bottom:16px;z-index:2;background:#ffffffdc;border:1px solid #d9e2ea;padding:6px 10px;border-radius:8px;color:#526a80;font-size:11px;pointer-events:none}
+.loading{position:absolute;inset:0;z-index:3;display:grid;place-content:center;background:#f6f9fbea;text-align:center;gap:8px;padding:25px}.loading b{font-size:18px}.loading p{font-size:12px;color:var(--muted);margin:0;max-width:440px}
+.loading[hidden]{display:none}.static-preview{max-width:475px;width:100%;margin:10px auto 0;display:block}
+.panel{background:#fff;border:1px solid var(--line);border-radius:13px;padding:16px;display:flex;flex-direction:column;gap:13px;overflow-y:auto}
+.section{display:grid;gap:8px}.section h2{font-size:13px;margin:0;color:#203d5c}.section p{margin:0;color:var(--muted);font-size:11px}
+.smallcaps{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1.0px;font-weight:700}
+.segment{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;border:1px solid #d8e3ed;background:#eef3f7;border-radius:8px;padding:3px}.segment button{border:0;background:transparent;border-radius:5px;padding:8px 4px;font-size:12px;font-weight:650;color:#60758a;min-width:0}.segment button[aria-pressed=true]{background:#206baa;color:#fff;box-shadow:0 1px 4px #23436c33}.segment button:hover:not([aria-pressed=true]){background:#fff}
+.leadseg{grid-auto-flow:row;grid-template-columns:repeat(4,1fr)}
+.selection{border:1px solid #cfe0ef;background:#f3f8fd;border-radius:9px;padding:11px;display:grid;gap:3px}.selection strong{font-size:17px;color:#205f99}.selection span{color:#58738b;font-size:11px}
+.range-label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;font-weight:650}.range-label output{color:#1767b2;font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:#206baa}
+.switch{display:flex;align-items:center;gap:9px;padding:3px 0;font-size:12px;cursor:pointer}.switch input{accent-color:#216baa;width:16px;height:16px;margin:0}
+.note{margin-top:auto;border-top:1px solid var(--line);padding-top:12px;color:#6c7f90;font-size:11px}.note b{color:#42586b}
+.footer{font-size:10px;color:#96a8b8;text-align:center;padding:5px}
+@media(max-width:850px){.app{height:auto;min-height:100vh}.topbar{height:55px;padding:0 12px}.brand{font-size:18px}.brand span{font-size:10px}.content{display:flex;flex-direction:column;padding:8px;gap:8px}.viewport{height:min(69vh,610px);min-height:395px}.panel{overflow:visible;display:grid;grid-template-columns:1fr 1fr;gap:12px}.panel .section:last-of-type{grid-column:1/-1}.panel .note{grid-column:1/-1}.tip{display:none}}
+@media(max-width:560px){.viewport{height:59vh;min-height:345px}.overlay{top:10px;left:10px}.overlay h1{font-size:15px}.overlay p{max-width:240px;font-size:10px}.panel{display:flex}.v-actions{left:8px;bottom:8px;gap:3px}.v-actions button{font-size:10px;padding:5px 7px}.brand span{display:none}}
+
+.workshop{gap:12px}.workshop h2{font-size:15px}.workshop input:not([type=checkbox]),.workshop select{width:100%;min-width:0;padding:9px;border:1px solid #ced9e4;border-radius:7px;background:white;color:var(--ink);font:inherit}.workshop label:not(.switch){display:grid;gap:4px;color:#51677b;font-size:12px;font-weight:650}.workshop button{padding:8px 10px;border:1px solid #ced9e4;border-radius:7px;background:white;color:#244b6c;font-weight:650}.workshop button.primary{background:#206baa;color:white;border-color:#206baa}.workshop button:disabled{opacity:.55;cursor:default}.rating-row{border-top:1px solid var(--line);padding:10px 0;display:grid;gap:3px}.rating-row:first-child{border-top:0}.rating-row>div{font-size:12px;color:#51677b}.rating-row strong{font-size:19px;font-weight:750;letter-spacing:-.35px}.rating-row small{font-size:11px;color:#64778b}.workshop details{font-size:12px}.workshop summary{cursor:pointer;font-weight:650;color:#536b81}.workshop [hidden]{display:none!important}.advanced-panel>summary{cursor:pointer;color:#526b82;font-size:12px;font-weight:650;padding:10px 0;border-top:1px solid var(--line)}.advanced-panel>.section{margin:12px 0}.advanced-panel[hidden]{display:none!important}#ratingResults:empty{display:none}.compact-row{display:flex;gap:6px}.compact-row>*{flex:1}.rating-note{border-left:2px solid #c6d6e5;padding-left:8px}#projectTitle{font-size:24px}.workshop select:disabled{background:#f1f4f7}.workshop input[type=number]{font-variant-numeric:tabular-nums}
+/* Touch devices default to ordinary document scrolling. The explicit switch enables OrbitControls. */
+.mobile-view-mode{display:flex;align-items:center;gap:8px;flex-basis:100%;margin-bottom:3px;min-width:0}
+.mobile-view-mode[hidden]{display:none!important}
+.mobile-view-mode #touchOrbitToggle{font-size:12px;padding:8px 11px;min-height:40px;white-space:nowrap;box-shadow:0 1px 5px #182d4620}
+.mobile-view-mode #touchOrbitToggle[aria-pressed=true]{background:#216baa;color:#fff;border-color:#216baa}
+#touchOrbitHint{font-size:11px;line-height:1.3;color:#344e67;background:#fffffff0;border-radius:6px;padding:5px 7px;max-width:180px;pointer-events:none}
+.viewport.touch-viewer .v-actions{right:8px;left:8px;bottom:8px}
+.viewport.touch-viewer .tip{display:none}
+.viewport.touch-scroll #scene{touch-action:pan-y pinch-zoom;cursor:auto}
+@media (pointer:coarse){#scene{touch-action:pan-y pinch-zoom;cursor:auto}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+</head><body>
+<div class="app">
+<header class="topbar"><div class="brand">TapLab <span>Workshop · V66</span></div><div class="topright"><button class="langbutton" id="en" aria-pressed="true">EN</button><button class="langbutton" id="tr" aria-pressed="false">TR</button></div></header>
+<div class="content"><main class="viewport">
+<canvas id="scene" aria-label="Interactive Three.js scene of three transformer windings and outgoing leads"></canvas>
+<div class="overlay"><div class="kicker" data-en="WORKSHOP · TRANSFORMER CONNECTIONS" data-tr="ATÖLYE · TRANSFORMATÖR BAĞLANTILARI">WORKSHOP · TRANSFORMER CONNECTIONS</div><h1 id="projectTitle">TapLab</h1><p data-en="Select an approved vector-group design from your folder." data-tr="Klasörünüzden onaylı bağlantı grubu tasarımını seçin.">Select an approved vector-group design from your folder.</p></div>
+<div class="v-actions"><div class="mobile-view-mode" id="mobileViewMode" hidden><button type="button" id="touchOrbitToggle" aria-pressed="false" aria-describedby="touchOrbitHint">Rotate 3D</button><span id="touchOrbitHint" aria-live="polite">Swipe to scroll the page</span></div><button data-view="iso" aria-pressed="true">3D</button><button data-view="front" aria-pressed="false" data-en="LV side" data-tr="AG tarafı">LV side</button><button data-view="top" aria-pressed="false" data-en="Top" data-tr="Üst">Top</button><button data-view="back" aria-pressed="false" data-en="HV side" data-tr="YG tarafı">HV side</button><button data-view="exits" aria-pressed="false" data-en="HV exits" data-tr="YG uçları">HV exits</button><button id="snapshot" title="Save PNG">📷 PNG</button></div>
+<div class="tip" data-en="Drag: rotate · Scroll: zoom · Right-click: pan" data-tr="Sürükle: döndür · Kaydır: yakınlaştır · Sağ tık: kaydır">Drag: rotate · Scroll: zoom · Right-click: pan</div>
+<div class="loading" id="loading">
+<b id="loadTitle">Loading transformer viewer…</b><p id="loadMsg">Three.js loads from a pinned CDN. A local copy of the geometry is included.</p>
+<svg class="static-preview" viewBox="0 0 480 245" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="0" y="0" width="480" height="245" rx="12" fill="#edf3f7"/><rect x="77" y="0" width="34" height="6" rx="2" fill="#a3b0ba"/><path d="M84 8 L73 30 Q94 41 115 30 L104 8 Z" fill="#9a3b2d" stroke="#672c26" stroke-width="1.5"/><path d="M94 0 V8" stroke="#a7783d" stroke-width="4"/><path d="M94 39 V59" stroke="#a7783d" stroke-width="3"/><rect x="223" y="0" width="34" height="6" rx="2" fill="#a3b0ba"/><path d="M230 8 L219 30 Q240 41 261 30 L250 8 Z" fill="#9a3b2d" stroke="#672c26" stroke-width="1.5"/><path d="M240 0 V8" stroke="#a7783d" stroke-width="4"/><path d="M240 39 V59" stroke="#a7783d" stroke-width="3"/><rect x="369" y="0" width="34" height="6" rx="2" fill="#a3b0ba"/><path d="M376 8 L365 30 Q386 41 407 30 L396 8 Z" fill="#9a3b2d" stroke="#672c26" stroke-width="1.5"/><path d="M386 0 V8" stroke="#a7783d" stroke-width="4"/><path d="M386 39 V59" stroke="#a7783d" stroke-width="3"/><rect x="30" y="39" width="420" height="10" rx="2" fill="#b7c0c8" opacity=".85"/><rect x="31" y="87" width="418" height="26" rx="3" fill="#d6c5ac" stroke="#b5a188"/><rect x="49" y="139" width="90" height="83" rx="9" fill="#dbc3a1" stroke="#ac8e68" stroke-width="1.8"/><ellipse cx="94" cy="139" rx="45" ry="12" fill="#e1d0b4" stroke="#a78a67" stroke-width="1.8"/><ellipse cx="94" cy="139" rx="23" ry="7" fill="#aa906f" stroke="#927a5a" stroke-width="1"/><path d="M64 139 Q62 124 62 105 L62 69" fill="none" stroke="#ad8f68" stroke-width="5" stroke-linecap="round"/><path d="M64 139 Q62 124 62 105 L62 69" fill="none" stroke="#e0caaa" stroke-width="3" stroke-linecap="round"/><path d="M74 139 Q72 124 72 105 L72 72" fill="none" stroke="#ad8f68" stroke-width="5" stroke-linecap="round"/><path d="M74 139 Q72 124 72 105 L72 72" fill="none" stroke="#e0caaa" stroke-width="3" stroke-linecap="round"/><path d="M84 139 Q82 124 82 105 L82 69" fill="none" stroke="#ad8f68" stroke-width="5" stroke-linecap="round"/><path d="M84 139 Q82 124 82 105 L82 69" fill="none" stroke="#e0caaa" stroke-width="3" stroke-linecap="round"/><path d="M94 139 Q92 124 92 105 L92 72" fill="none" stroke="#ad8f68" stroke-width="5" stroke-linecap="round"/><path d="M94 139 Q92 124 92 105 L92 72" fill="none" stroke="#e0caaa" stroke-width="3" stroke-linecap="round"/><path d="M104 139 Q102 124 102 105 L102 69" fill="none" stroke="#ad8f68" stroke-width="5" stroke-linecap="round"/><path d="M104 139 Q102 124 102 105 L102 69" fill="none" stroke="#e0caaa" stroke-width="3" stroke-linecap="round"/><path d="M114 139 Q112 124 112 105 L112 72" fill="none" stroke="#ad8f68" stroke-width="5" stroke-linecap="round"/><path d="M114 139 Q112 124 112 105 L112 72" fill="none" stroke="#e0caaa" stroke-width="3" stroke-linecap="round"/><path d="M124 139 Q122 124 122 105 L122 69" fill="none" stroke="#ad8f68" stroke-width="5" stroke-linecap="round"/><path d="M124 139 Q122 124 122 105 L122 69" fill="none" stroke="#e0caaa" stroke-width="3" stroke-linecap="round"/><text x="94" y="238" text-anchor="middle" font-family="system-ui" font-size="12" fill="#304c64" font-weight="700">C</text><rect x="195" y="139" width="90" height="83" rx="9" fill="#dbc3a1" stroke="#ac8e68" stroke-width="1.8"/><ellipse cx="240" cy="139" rx="45" ry="12" fill="#e1d0b4" stroke="#a78a67" stroke-width="1.8"/><ellipse cx="240" cy="139" rx="23" ry="7" fill="#aa906f" stroke="#927a5a" stroke-width="1"/><path d="M210 139 Q208 124 208 105 L208 69" fill="none" stroke="#ad8f68" stroke-width="5" stroke-linecap="round"/><path d="M210 139 Q208 124 208 105 L208 69" fill="none" stroke="#e0caaa" stroke-width="3" stroke-linecap="round"/><path d="M220 139 Q218 124 218 105 L218 72" fill="none" stroke="#ad8f68" stroke-width="5" stroke-linecap="round"/><path d="M220 139 Q218 124 218 105 L218 72" fill="none" stroke="#e0caaa" stroke-width="3" stroke-linecap="round"/><path d="M230 139 Q228 124 228 105 L228 69" fill="none" stroke="#ad8f68" stroke-width="5" stroke-linecap="round"/><path d="M230 139 Q228 124 228 105 L228 69" fill="none" stroke="#e0caaa" stroke-width="3" stroke-linecap="round"/><path d="M240 139 Q238 124 238 105 L238 72" fill="none" stroke="#ad8f68" stroke-width="5" stroke-linecap="round"/><path d="M240 139 Q238 124 238 105 L238 72" fill="none" stroke="#e0caaa" stroke-width="3" stroke-linecap="round"/><path d="M250 139 Q248 124 248 105 L248 69" fill="none" stroke="#ad8f68" stroke-width="5" stroke-linecap="round"/><path d="M250 139 Q248 124 248 105 L248 69" fill="none" stroke="#e0caaa" stroke-width="3" stroke-linecap="round"/><path d="M260 139 Q258 124 258 105 L258 72" fill="none" stroke="#ad8f68" stroke-width="5" stroke-linecap="round"/><path d="M260 139 Q258 124 258 105 L258 72" fill="none" stroke="#e0caaa" stroke-width="3" stroke-linecap="round"/><path d="M270 139 Q268 124 268 105 L268 69" fill="none" stroke="#ad8f68" stroke-width="5" stroke-linecap="round"/><path d="M270 139 Q268 124 268 105 L268 69" fill="none" stroke="#e0caaa" stroke-width="3" stroke-linecap="round"/><text x="240" y="238" text-anchor="middle" font-family="system-ui" font-size="12" fill="#304c64" font-weight="700">B</text><rect x="341" y="139" width="90" height="83" rx="9" fill="#dbc3a1" stroke="#ac8e68" stroke-width="1.8"/><ellipse cx="386" cy="139" rx="45" ry="12" fill="#e1d0b4" stroke="#a78a67" stroke-width="1.8"/><ellipse cx="386" cy="139" rx="23" ry="7" fill="#aa906f" stroke="#927a5a" stroke-width="1"/><path d="M356 139 Q354 124 354 105 L354 69" fill="none" stroke="#ad8f68" stroke-width="5" stroke-linecap="round"/><path d="M356 139 Q354 124 354 105 L354 69" fill="none" stroke="#e0caaa" stroke-width="3" stroke-linecap="round"/><path d="M366 139 Q364 124 364 105 L364 72" fill="none" stroke="#ad8f68" stroke-width="5" stroke-linecap="round"/><path d="M366 139 Q364 124 364 105 L364 72" fill="none" stroke="#e0caaa" stroke-width="3" stroke-linecap="round"/><path d="M376 139 Q374 124 374 105 L374 69" fill="none" stroke="#ad8f68" stroke-width="5" stroke-linecap="round"/><path d="M376 139 Q374 124 374 105 L374 69" fill="none" stroke="#e0caaa" stroke-width="3" stroke-linecap="round"/><path d="M386 139 Q384 124 384 105 L384 72" fill="none" stroke="#ad8f68" stroke-width="5" stroke-linecap="round"/><path d="M386 139 Q384 124 384 105 L384 72" fill="none" stroke="#e0caaa" stroke-width="3" stroke-linecap="round"/><path d="M396 139 Q394 124 394 105 L394 69" fill="none" stroke="#ad8f68" stroke-width="5" stroke-linecap="round"/><path d="M396 139 Q394 124 394 105 L394 69" fill="none" stroke="#e0caaa" stroke-width="3" stroke-linecap="round"/><path d="M406 139 Q404 124 404 105 L404 72" fill="none" stroke="#ad8f68" stroke-width="5" stroke-linecap="round"/><path d="M406 139 Q404 124 404 105 L404 72" fill="none" stroke="#e0caaa" stroke-width="3" stroke-linecap="round"/><path d="M416 139 Q414 124 414 105 L414 69" fill="none" stroke="#ad8f68" stroke-width="5" stroke-linecap="round"/><path d="M416 139 Q414 124 414 105 L414 69" fill="none" stroke="#e0caaa" stroke-width="3" stroke-linecap="round"/><text x="386" y="238" text-anchor="middle" font-family="system-ui" font-size="12" fill="#304c64" font-weight="700">A</text><text x="240" y="57" text-anchor="middle" font-family="system-ui" font-size="10" fill="#476174" data-en="NO CABLE CONNECTIONS" data-tr="KABLO BAĞLANTISI YOK">NO CABLE CONNECTIONS</text></svg>
+</div>
+</main>
+<aside class="panel">
+<section class="section workshop"><h2 data-en="Design library" data-tr="Tasarım kütüphanesi">Design library</h2><label><span data-en="Vector group" data-tr="Bağlantı grubu">Vector group</span><select id="designGroup" disabled><option value="">Select vector group</option></select></label><label id="variantWrap" hidden><span data-en="Design file" data-tr="Tasarım dosyası">Design file</span><select id="designFile"></select></label><p id="libraryStatus" aria-live="polite">Loading vector group list…</p><div class="compact-row"><button id="refreshLibrary" data-en="Refresh" data-tr="Yenile">Refresh</button></div><details id="libraryDetails" hidden><summary data-en="Skipped files" data-tr="Atlanan dosyalar">Skipped files</summary><pre id="libraryErrors" style="white-space:pre-wrap;font-size:11px"></pre></details><div class="selection"><span data-en="Loaded design" data-tr="Yüklü tasarım">Loaded design</span><strong id="loadedDesign" style="font-size:13px">No design selected</strong></div></section>
+<section class="section workshop"><h2 data-en="Transformer ratings" data-tr="Transformatör anma değerleri">Transformer ratings</h2><label><span data-en="Rated power (kVA)" data-tr="Anma gücü (kVA)">Rated power (kVA)</span><input id="ratedPower" type="number" min="1" step="any" value="1000"></label><div class="compact-row"><label><span data-en="HV (kV)" data-tr="YG (kV)">HV (kV)</span><input id="ratedHV" type="number" min="0.001" max="36" step="any" value="20"></label><label><span data-en="LV (kV)" data-tr="AG (kV)">LV (kV)</span><input id="ratedLV" type="number" min="0.001" max="36" step="any" value="0.4"></label></div><details><summary data-en="Equipment voltage and tap range" data-tr="Teçhizat gerilimi ve kademe aralığı">Equipment voltage and tap range</summary><div style="display:grid;gap:8px;margin-top:10px"><label><span data-en="HV Um (kV)" data-tr="YG Um (kV)">HV Um (kV)</span><select id="hvUm"><option value="0">Auto</option><option>1.1</option><option>3.6</option><option>7.2</option><option>12</option><option>17.5</option><option>24</option><option>36</option></select></label><label><span data-en="LV Um (kV)" data-tr="AG Um (kV)">LV Um (kV)</span><select id="lvUm"><option value="0">Auto</option><option>1.1</option><option>3.6</option><option>7.2</option><option>12</option><option>17.5</option><option>24</option><option>36</option></select></label><label><span data-en="Lowest HV tap reduction (%)" data-tr="En düşük YG kademe düşüşü (%)">Lowest HV tap reduction (%)</span><input id="tapDrop" type="number" min="0" max="99" step="any" value="5"></label></div></details><button class="primary" id="applyRatings" disabled data-en="Update ratings" data-tr="Değerleri güncelle">Update ratings</button><p id="ratingStatus" aria-live="polite"></p><div id="ratingResults"></div><p class="rating-note" id="ratingBasis"></p><p data-en="Preliminary purchasing requirements only. Confirm insulation levels, creepage, overload duty, current ratings, dimensions and supplier compatibility before purchase." data-tr="Yalnızca ön satın alma gereksinimleri. Satın almadan önce yalıtım seviyeleri, kaçak mesafesi, aşırı yük, akım, boyutlar ve üretici uyumu kontrol edilmelidir.">Preliminary purchasing requirements only. Confirm insulation levels, creepage, overload duty, current ratings, dimensions and supplier compatibility before purchase.</p></section>
+<section class="section"><h2 data-en="Inspect" data-tr="İncele">Inspect</h2><label class="switch"><input type="checkbox" id="showHVRoutes" checked>HV routes / YG bağlantıları</label><label class="switch"><input type="checkbox" id="showLVRoutes" checked>LV routes / AG bağlantıları</label><label class="switch"><input type="checkbox" id="showSelector" checked>HV tap changer / YG komütatör</label><label class="switch"><input type="checkbox" id="labels" checked/><span data-en="Show lead identification" data-tr="Kablo etiketlerini göster">Show lead identification</span></label><button id="exportAudit">Export actual wiring / Bağlantıları dışa aktar</button><p id="auditStatus" aria-live="polite"></p><details><summary>Model diagnostics / Model denetimi</summary><pre id="modelDiagnostics" style="white-space:pre-wrap;font:10px monospace;max-height:230px;overflow:auto"></pre></details></section><section id="workshopTap" class="section" hidden><label class="range-label" for="tapPosition"><span data-en="Selector position" data-tr="Kademe konumu">Selector position</span><output id="tapVal">3</output></label><input id="tapPosition" type="range" min="1" max="5" step="1" value="3"/></section><details class="advanced-panel" hidden><summary data-en="Engineering / inspection controls" data-tr="Mühendislik / inceleme ayarları">Engineering / inspection controls</summary>
+<section class="section"><h2 data-en="JSON configuration" data-tr="JSON yapılandırması">JSON configuration</h2><input type="file" id="configFile" accept=".json,application/json"><textarea id="configText" rows="4" placeholder="Paste VectorLab or TapLab Delta JSON" style="width:100%;font:11px monospace;resize:vertical"></textarea><button id="applyConfig">Apply JSON / Uygula</button><button id="loadReference">Load reference YNd11 / Örnek YNd11</button><button id="exportConfig">Export configuration JSON</button><p id="configStatus" aria-live="polite">Imports VectorLab JSON and builds automatic connection previews.</p><button id="clearAuto">Clear automatic connections / Otomatik bağlantıları sil</button><p>Factory rules: one cable per winding lead and AG bushing. YG bushings and selector pins: maximum two. AG Delta joins before the bushing. Model checks are not production clearance certification.</p><pre id="configPlan" style="white-space:pre-wrap;font:11px monospace;margin:0"></pre></section>
+<section class="section" id="routeEditor" style="border:1px solid #bed3e5;padding:10px;border-radius:8px"><h2>AG Δ · Routing editor / Rota düzenleyici</h2><p>Import an LV Delta design first. Edit one strip at a time; the endpoints are locked. Model coordinates: X across phases, Y height, Z depth.</p><select id="editRoute" aria-label="Select copper strip"></select><label class="switch"><input type="checkbox" id="editIsolate">Show selected strip only / Tek bağlantı</label><div id="editPoints" style="overflow:auto"></div><div style="display:flex;gap:4px;flex-wrap:wrap"><button id="editAdd">+ Bend</button><button id="editPreview">Preview / Önizle</button><button id="editApply">Apply / Uygula</button><button id="editReset">Reset strip</button><button id="editExport">Export paths JSON</button></div><p id="editStatus" aria-live="polite">No AG Delta configuration loaded.</p></section><section class="section" id="deltaCard" hidden style="display:none"><h2 data-en="Same winding — unrolled" data-tr="Aynı sargı — açınım">Same winding — unrolled</h2><svg id="deltaSchematic" viewBox="0 0 320 124" style="width:100%;background:#f5f8fb;border-radius:8px" role="img" aria-label="Delta winding cut and active bridge"></svg><div id="deltaSteps" class="segment" style="grid-auto-flow:row;grid-template-columns:repeat(5,1fr)"></div><p data-en="Internal cut is schematic only. Selector is off-circuit." data-tr="Kesik yalnız şemada gösterilir. Kademe enerjisiz değiştirilir.">Internal cut is schematic only. Selector is off-circuit.</p></section>
+<section class="section"><div class="smallcaps" data-en="TAP CHANGER" data-tr="KADEME DEĞİŞTİRİCİ">TAP CHANGER</div><h2 data-en="Select linear tap changer" data-tr="Lineer kademe değiştirici seç">Select linear tap changer</h2><div class="segment" id="tapType"><button data-tap="none" aria-pressed="true" data-en="None" data-tr="Yok">None</button><button data-tap="star" aria-pressed="false" data-en="Star (Y)" data-tr="Yıldız (Y)">Star (Y)</button><button data-tap="delta" aria-pressed="false" data-en="Delta (Δ)" data-tr="Üçgen (Δ)">Delta (Δ)</button></div><div id="tapControls" hidden><label class="range-label" for="pinCount"><span data-en="Pins per phase" data-tr="Faz başına pin">Pins per phase</span><output id="pinCountVal">5</output></label><input id="pinCount" type="range" min="2" max="14" step="1" value="5"/><label class="switch"><input type="checkbox" id="pinLabels" checked/><span data-en="Show pin numbers" data-tr="Pin numaralarını göster">Show pin numbers</span></label><label class="switch"><input type="checkbox" id="clearCover"/><span data-en="Transparent cover" data-tr="Şeffaf kapak">Transparent cover</span></label></div><p data-en="Centered below the cover, between HV and LV rows. Star uses a single moving contact on one pin. Delta uses one row of pins too, with a moving bridge that connects two consecutive pins. Conceptual mechanism; electrical wiring not validated." data-tr="Kapak altında, YG ve AG sıralarının ortasında. Yıldız tek pine temas eden hareketli kontak kullanır. Üçgen de tek sıra pin kullanır; hareketli köprü art arda iki pini bağlar. Elektriksel bağlantılar doğrulanmamıştır.">Centered below the cover, between HV and LV rows. Star uses a single moving contact on one pin. Delta uses one row of pins too, with a moving bridge that connects two consecutive pins. Conceptual mechanism; electrical wiring not validated.</p></section>
+<section class="section"><div class="smallcaps" data-en="INSPECT" data-tr="İNCELE">INSPECT</div><h2 data-en="Winding" data-tr="Sargı">Winding</h2><div class="segment" id="phaseButtons" role="group" aria-label="Select winding"><button data-phase="all" aria-pressed="true" data-en="All" data-tr="Tümü">All</button><button data-phase="A" aria-pressed="false">A</button><button data-phase="B" aria-pressed="false">B</button><button data-phase="C" aria-pressed="false">C</button></div></section>
+<section class="section"><h2 data-en="Individual outgoing lead" data-tr="Tekil çıkış kablosu">Individual outgoing lead</h2><div class="segment leadseg" id="leadButtons" role="group" aria-label="Select lead"><button data-lead="all" aria-pressed="true" data-en="All" data-tr="Tümü">All</button><button data-lead="1" aria-pressed="false">1</button><button data-lead="4" aria-pressed="false">4</button><button data-lead="5" aria-pressed="false">5</button><button data-lead="3" aria-pressed="false">3</button><button data-lead="6" aria-pressed="false">6</button><button data-lead="2" aria-pressed="false">2</button><button data-lead="7" aria-pressed="false">7</button></div><p data-en="Leads are numbered 1–7 on the same side of the winding. Lead 1 is the winding start; leads 2–6 are intermediate taps; lead 7 is the winding end." data-tr="Uçlar sargının aynı tarafında 1–7 olarak numaralanır. 1 sargı başlangıcıdır; 2–6 ara kademelerdir; 7 sargı sonudur.">Leads are numbered 1–7 on the same side of the winding. Lead 1 is the winding start; leads 2–6 are intermediate taps; lead 7 is the winding end.</p></section>
+<div class="selection"><div class="smallcaps" data-en="ACTIVE SELECTION" data-tr="AKTİF SEÇİM">ACTIVE SELECTION</div><strong id="selectionName">All windings · All leads</strong><span id="selectionInfo">21 independent cables</span></div>
+<section class="section"><h2 data-en="Geometry controls" data-tr="Geometri ayarları">Geometry controls</h2>
+<label class="range-label" for="spacing"><span data-en="Lead spacing" data-tr="Kablo aralığı">Lead spacing</span><output id="spacingVal">0.29</output></label><input id="spacing" type="range" min="0.20" max="0.32" step="0.01" value="0.29"/>
+<label class="range-label" for="height"><span data-en="Upper cable height" data-tr="Üst kablo yüksekliği">Upper cable height</span><output id="heightVal">4.85</output></label><input id="height" type="range" min="4.50" max="5.50" step="0.05" value="4.85"/>
+<label class="switch"><input type="checkbox" id="support" checked/><span data-en="Show paperboard supports" data-tr="Presbant destekleri göster">Show paperboard supports</span></label>
+
+<label class="switch"><input type="checkbox" id="isolate"/><span data-en="Fade nonselected cables" data-tr="Seçilmeyen kabloları soldur">Fade nonselected cables</span></label>
+</section>
+<section class="section"><div style="display:grid;gap:6px;margin:10px 0"><strong data-en="Connect a winding lead to a pin or bushing" data-tr="Sargı ucunu pine veya buşinge bağla">Connect a winding lead to a pin or bushing</strong><select id="wireLead" aria-label="Winding lead"></select><select id="wirePin" aria-label="Connection destination"></select><div style="display:flex;gap:5px"><button id="connectWire" data-en="Connect" data-tr="Bağla">Connect</button><button id="removeWire" data-en="Disconnect lead" data-tr="Ucu ayır">Disconnect lead</button><button id="clearWires" data-en="Clear all" data-tr="Tümünü sil">Clear all</button></div><label class="range-label" for="routeGap"><span data-en="Routing gap (model units)" data-tr="Kablo aralığı (model birimi)">Routing gap (model units)</span><output id="routeGapVal">0.015</output></label><input id="routeGap" type="range" min="0.015" max="0.06" step="0.005" value="0.015"><div id="clearanceStatus" style="font-size:11px;color:#926021" aria-live="polite"></div><div id="wireStatus" aria-live="polite"></div><div id="wireList" style="font-size:11px;max-height:130px;overflow:auto"></div></div></section><section class="section"><h2 data-en="Bushings · 3 HV + 3 LV · unconnected" data-tr="Üç YG + üç AG buşingi · bağlantısız">Bushings · 3 HV + 3 LV · unconnected</h2>
+<label class="switch"><input type="checkbox" id="showBushings" checked/><span data-en="Show bushings + mounting plate" data-tr="Altı buşing ve montaj plakasını göster">Show bushings + mounting plate</span></label>
+<label class="range-label" for="bushingLift"><span data-en="Bushing row elevation" data-tr="Buşing sırası yüksekliği">Bushing row elevation</span><output id="bushingLiftVal">0.00</output></label><input id="bushingLift" type="range" min="0" max="1.2" step="0.05" value="0"/>
+<p data-en="The exact V6 high- and low-voltage bushing meshes are placed in two rows of three above the winding group. The winding is enlarged relative to the cover. HV 1–7 leads go toward the rear HV side; LV S/F leads go toward the front LV side. Winding leads can be connected to internal bushing terminals." data-tr="V6 YG ve AG buşing modelleri üçerli iki sıra halinde yerleştirildi. Sargı uçları buşing iç terminallerine bağlanabilir.">The exact V6 high- and low-voltage bushing meshes are placed in two rows of three above the winding group. The winding is enlarged relative to the cover. HV 1–7 leads go toward the rear HV side; LV S/F leads go toward the front LV side. Winding leads can be connected to internal bushing terminals.</p>
+<p style="font-weight:650;color:#47677e;margin:0 0 6px" data-en="HV 1–7 → rear (−Z)  |  LV S/F → front (+Z)" data-tr="YG 1–7 → arka (−Z)  |  AG S/F → ön (+Z)">HV 1–7 → rear (−Z)  |  LV S/F → front (+Z)</p>
+<label class="switch"><input type="checkbox" id="showHV" checked/><span data-en="HV bushings" data-tr="YG buşingleri HVA, HVB, HVC">HV bushings</span></label>
+<label class="switch"><input type="checkbox" id="showLV" checked/><span data-en="LV bushings" data-tr="AG buşingleri LVA, LVB, LVC">LV bushings</span></label>
+<label class="switch"><input type="checkbox" id="showLVWindings" checked/><span data-en="Inner LV foil + realistic flat copper S/F leads" data-tr="İç AG folyo ve gerçekçi lama bakır S/F uçları">Inner LV foil + realistic flat copper S/F leads</span></label>
+</section>
+<section class="section"><h2 data-en="Common junctions" data-tr="Ortak bağlantılar">Common junctions</h2><select id="busSide"><option>LV</option><option>HV</option></select><button id="newBus" data-en="Create busbar / junction" data-tr="Bara / bağlantı oluştur">Create busbar / junction</button><select id="busPick"></select><input id="busName" placeholder="Busbar name"><button id="renameBus">Rename / Yeniden adlandır</button><div id="busMembers" style="max-height:175px;overflow:auto"></div><label>Elevation / Yükseklik <input id="busY" type="number" step=".05" min="5.1" max="6.8"></label><label>Depth / Derinlik <input id="busZ" type="number" step=".05" min="-1.85" max="1.85"></label><label>Width / Genişlik <input id="busW" type="number" step=".02" min=".10" max=".45"></label><label>Thickness / Kalınlık <input id="busT" type="number" step=".01" min=".03" max=".15"></label><button id="applyBus">Apply geometry / Uygula</button><button id="deleteBus">Delete junction / Sil</button><div id="busStatus" aria-live="polite"></div></section><section class="section"><h2>HV / LV bushings</h2><div id="bushingEditor"></div><input id="bushingName" placeholder="Custom name (optional)"><div class="segment"><button id="addHV">+ HV</button><button id="addLV">+ LV</button><button id="removeB">Remove / Sil</button></div><select id="bushingPick"></select></section><div class="note"><b data-en="Model scope" data-tr="Model kapsamı">Model scope</b><div data-en="Original cylindrical windings and bushings are preserved. HV Star uses S phase exits and regulated F neutral outputs. HV Delta uses the 1–4–5–3–6–2–7 winding exit order. LV Delta has three intermediate copper junctions, each with one bushing riser. Blocked junctions are withheld and listed in the diagnostic report. All dimensions are illustrative model units; real insulation and bending clearances require engineering verification." data-tr="Orijinal silindirik sargılar ve buşingler korunmuştur. YG yıldızda fazlar S ucundan, nötr kademeli F çıkışından bağlanır. YG üçgende uç sırası 1–4–5–3–6–2–7'dir. AG üçgende üç ara bakır bağlantı ve her buşing için tek çıkış vardır. Çizilemeyen bağlantılar denetim raporunda gösterilir. Boyutlar temsilidir; gerçek yalıtım ve büküm mesafeleri mühendislik kontrolü gerektirir.">Original cylindrical windings and bushings are preserved. HV Star uses S phase exits and regulated F neutral outputs. HV Delta uses the 1–4–5–3–6–2–7 winding exit order. LV Delta has three intermediate copper junctions, each with one bushing riser. Blocked junctions are withheld and listed in the diagnostic report. All dimensions are illustrative model units; real insulation and bending clearances require engineering verification.</div></div>
+</details></aside></div>
+<footer class="footer">TapLab · V66 · workshop design library · preliminary equipment ratings</footer>
+</div>
+<script type="module">
+let THREE, OrbitControls;
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const state={phase:'all',lead:'all',spacing:.29,bendHeight:4.85,showSupport:true,showLabels:true,isolate:false,showBushings:true,showHV:true,showLV:true,showLVWindings:true,bushingLift:0,lang:'en',tapType:'none',tapPosition:3,clearCover:false,pinCounts:{star:5,delta:6},showPinLabels:false,currentView:'iso'};
+const translations={all: ['All','Tümü'],windings:['windings','sargı'],leads:['leads','kablo'],objects:['separate cable objects','ayrı kablo nesnesi'],winding:['Winding','Sargı'],lead:['Lead','Kablo'],selected:['Selected cable','Seçili kablo']};
+let scene,camera,renderer,controls,raycaster,mouse,groupLeads,groupBoards,groupLabels,groupWindings,groupBushings,groupHVBushings,groupLVBushings,groupLVWindings,groupLVLeads,bushingParts=new Map(),leadParts=new Map(),hitMeshes=[],lamp,frames=0;
+let labelOccluders=[];
+let labelOcclusionDirty=true;
+let labelRaycaster,labelTmpWorld,labelTmpNdc;
+// Viewer interaction is UI-only: never modify model geometry or the selected design.
+const touchPrimary=matchMedia('(pointer: coarse)'),narrowViewport=matchMedia('(max-width: 850px)');
+let mobileViewer=false,touchOrbitActive=false;
+function detectTouchViewer(){return touchPrimary.matches||(narrowViewport.matches&&navigator.maxTouchPoints>0);}
+function syncTouchViewer(){
+ const next=detectTouchViewer();
+ if(next!==mobileViewer){mobileViewer=next;touchOrbitActive=false;}
+ const rotating=!mobileViewer||touchOrbitActive;
+ const canvas=$('#scene'),bar=$('#mobileViewMode'),button=$('#touchOrbitToggle'),tr=state.lang==='tr';
+ bar.hidden=!mobileViewer;
+ canvas.parentElement.classList.toggle('touch-viewer',mobileViewer);
+ canvas.parentElement.classList.toggle('touch-scroll',mobileViewer&&!touchOrbitActive);
+ // OrbitControls assigns inline touch-action:none on construction: explicitly restore browser scrolling.
+ canvas.style.touchAction=rotating?'none':'pan-y pinch-zoom';
+ if(controls)controls.enabled=rotating;
+ button.setAttribute('aria-pressed',String(mobileViewer&&touchOrbitActive));
+ button.textContent=touchOrbitActive?(tr?'Sayfayı kaydır':'Scroll page'):(tr?'3B döndür':'Rotate 3D');
+ $('#touchOrbitHint').textContent=touchOrbitActive?(tr?'Döndür / yakınlaştır':'Rotate / pinch to zoom'):(tr?'Sayfayı kaydırmak için sürükle':'Swipe to scroll the page');
+}
+function setupTouchViewer(){
+ $('#touchOrbitToggle').onclick=()=>{if(!mobileViewer)return;touchOrbitActive=!touchOrbitActive;syncTouchViewer();};
+ for(const query of [touchPrimary,narrowViewport])query.addEventListener('change',syncTouchViewer);
+ syncTouchViewer();
+}
+function setLang(lang){state.lang=lang;document.documentElement.lang=lang;$$('[data-en]').forEach(el=>el.textContent=el.dataset[lang]);$('#en').setAttribute('aria-pressed',String(lang==='en'));$('#tr').setAttribute('aria-pressed',String(lang==='tr'));updateSelectionText();syncTouchViewer();}
+function key(phase,lead){return phase+':'+lead;}
+function updateSelectionText(){const lang=state.lang,ph=state.phase==='all'?translations.all[lang==='tr'?1:0]:translations.winding[lang==='tr'?1:0]+' '+state.phase; const lead=state.lead==='all'?translations.all[lang==='tr'?1:0]:translations.lead[lang==='tr'?1:0]+' '+state.lead;$('#selectionName').textContent=ph+' · '+lead;const count=(state.phase==='all'?3:1)*(state.lead==='all'?hvExitOrder().length:1);$('#selectionInfo').textContent=count+' '+translations.objects[lang==='tr'?1:0];}
+function setChoice(which,value){state[which]=value;const container=which==='phase'?'#phaseButtons':'#leadButtons';$$(container+' button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[which]===value)));updateMaterials();updateSelectionText();}
+$('#en').onclick=()=>setLang('en');$('#tr').onclick=()=>setLang('tr');
+$('#phaseButtons').addEventListener('click',e=>{let b=e.target.closest('button[data-phase]');if(b)setChoice('phase',b.dataset.phase);});
+$('#leadButtons').addEventListener('click',e=>{let b=e.target.closest('button[data-lead]');if(b)setChoice('lead',b.dataset.lead);});
+$('#spacing').oninput=e=>{$('#spacingVal').value=Number(e.target.value).toFixed(2);};$('#spacing').onchange=e=>{state.spacing=Number(e.target.value);if(THREE){importing=true;try{rebuildLeads();if(state.tapType!=='none')rebuildTap();}finally{importing=false;}rebuildWires();}};
+$('#height').oninput=e=>{$('#heightVal').value=Number(e.target.value).toFixed(2);};$('#height').onchange=e=>{state.bendHeight=Number(e.target.value);if(THREE)rebuildLeads();};
+$('#support').onchange=e=>{state.showSupport=e.target.checked;if(groupBoards)groupBoards.visible=state.showSupport;};
+$('#labels').onchange=e=>{state.showLabels=e.target.checked;applyLabelMode();};
+$('#isolate').onchange=e=>{state.isolate=e.target.checked;updateMaterials();};
+$('#showBushings').onchange=e=>{state.showBushings=e.target.checked;if(groupBushings)groupBushings.visible=state.showBushings;};
+$('#showHV').onchange=e=>{state.showHV=e.target.checked;if(groupHVBushings)groupHVBushings.visible=state.showHV;};
+$('#showLV').onchange=e=>{state.showLV=e.target.checked;if(groupLVBushings)groupLVBushings.visible=state.showLV;};
+$('#showLVWindings').onchange=e=>{state.showLVWindings=e.target.checked;if(groupLVWindings)groupLVWindings.visible=state.showLVWindings;if(groupLVLeads)groupLVLeads.visible=state.showLVWindings;};
+$('#bushingLift').oninput=e=>{$('#bushingLiftVal').value=Number(e.target.value).toFixed(2);};$('#bushingLift').onchange=e=>{state.bushingLift=Number(e.target.value);if(groupBushings)groupBushings.position.y=state.bushingLift;if(tapGroup)tapGroup.position.y=state.bushingLift;rebuildWires();};
+function makeCanvasLabel(text,color='#203d55',dark=false){
+ const c=document.createElement('canvas');c.width=512;c.height=320;const ctx=c.getContext('2d');
+ ctx.fillStyle=dark?'#183d60':'#ffffff';ctx.beginPath();ctx.roundRect(9,9,494,302,35);ctx.fill();
+ ctx.strokeStyle=dark?'#ffffff':color;ctx.lineWidth=10;ctx.stroke();
+ ctx.fillStyle=dark?'#ffffff':color;ctx.font='800 242px system-ui,sans-serif';
+ while(ctx.measureText(String(text)).width>454){const n=Number(ctx.font.match(/(\d+)px/)[1])-8;ctx.font=`800 ${n}px system-ui,sans-serif`;}
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,256,166);
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
+ const m=new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,toneMapped:false});
+ const sp=new THREE.Sprite(m);sp.scale.set(.54,.34,1);return sp;
+}
+function makeEquipmentLabel(lines,hv){
+ const c=document.createElement('canvas');c.width=768;c.height=280;const ctx=c.getContext('2d'),color=hv?'#174b78':'#85441d';
+ ctx.fillStyle='#ffffff';ctx.beginPath();ctx.roundRect(6,6,756,268,26);ctx.fill();ctx.strokeStyle=color;ctx.lineWidth=8;ctx.stroke();ctx.fillStyle=color;ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.font='750 100px system-ui,sans-serif';ctx.fillText(lines[0],384,lines.length>1?79:140,710);if(lines.length>1){ctx.font='650 65px system-ui,sans-serif';ctx.fillText(lines[1],384,195,710);}
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:true,depthWrite:false,toneMapped:false}));
+}
+function registerManagedLabel(label,{worldPoint=null,spaceObject=null,localPoint=null,anchorObject=null,ignoreObject=null}={}){
+ label.userData.managedLabel=true;
+ label.userData.labelAnchor={worldPoint,spaceObject,localPoint,anchorObject,ignoreObject};
+ label.userData.baseOpacity=label.material?.opacity ?? 1;
+ if(label.material){label.material.transparent=true;label.material.needsUpdate=true;}
+ labelOcclusionDirty=true;
+ return label;
+}
+function getLabelAnchorWorld(label,out){
+ const a=label.userData?.labelAnchor;
+ if(a?.anchorObject){a.anchorObject.getWorldPosition(out);return out;}
+ if(a?.worldPoint){return out.fromArray(a.worldPoint);}
+ if(a?.localPoint){out.fromArray(a.localPoint);(a.spaceObject||label.parent||scene).localToWorld(out);return out;}
+ return label.getWorldPosition(out);
+}
+function isDescendantOf(obj,parent){for(let n=obj;n;n=n.parent)if(n===parent)return true;return false;}
+function isEffectivelyVisible(obj){for(let n=obj;n;n=n.parent)if(!n.visible)return false;return true;}
+function refreshLabelOccluders(){
+ if(!scene)return;
+ labelOccluders=[];
+ scene.traverseVisible(o=>{
+  if(!o.isMesh||o.userData?.managedLabel) return;
+  const mats=Array.isArray(o.material)?o.material:[o.material];
+  const solid=mats.some(m=>m&&(!m.transparent||m.opacity>.34));
+  if(solid)labelOccluders.push(o);
+ });
+ labelOcclusionDirty=false;
+}
+function updateManagedLabelVisibility(){
+ if(!scene||!camera||!labelRaycaster)return;
+ scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);if(labelOcclusionDirty||frames%12===0)refreshLabelOccluders();
+ scene.traverse(o=>{
+  if(!o.isSprite||!o.userData?.managedLabel||!o.material) return;
+  if(!o.visible){o.material.opacity=o.userData.baseOpacity ?? 1;return;}
+  const a=o.userData?.labelAnchor;
+  const target=getLabelAnchorWorld(o,labelTmpWorld);
+  labelTmpNdc.copy(target).project(camera);
+  let visible=labelTmpNdc.z>=-1 && labelTmpNdc.z<=1;
+  if(visible){
+   const dir=target.clone().sub(camera.position);
+   const dist=dir.length();
+   if(dist<1e-6) visible=false;
+   else{
+    labelRaycaster.set(camera.position,dir.normalize());
+    const hits=labelRaycaster.intersectObjects(labelOccluders,false);
+    for(const hit of hits){
+     if(!isEffectivelyVisible(hit.object))continue;
+     if(a?.ignoreObject&&isDescendantOf(hit.object,a.ignoreObject)) continue;
+     if(hit.distance<dist-.08){visible=false;break;}
+     break;
+    }
+   }
+  }
+  o.material.opacity=visible?(o.userData.baseOpacity ?? 1):0;
+ });
+}
+function applyLabelMode(){
+ const sideFilter=state.currentView==='front'?'LV':((state.currentView==='back'||state.currentView==='exits')?'HV':'all');
+ if(!scene)return;
+ scene.traverse(o=>{
+  if(!o.isSprite||!o.userData?.managedLabel) return;
+  let show=!!state.showLabels;
+  const kind=o.userData.labelKind;
+  const side=o.userData.labelSide;
+  if(kind==='tap') show=false;
+  if(sideFilter==='HV' && side==='LV') show=false;
+  if(sideFilter==='LV' && side==='HV') show=false;
+  o.visible=show;
+  if(o.material && !show) o.material.opacity=0;
+ });
+ if(pinLabelGroup) pinLabelGroup.visible=false;
+}
+function createPaperMap(){const c=document.createElement('canvas');c.width=512;c.height=512;const ctx=c.getContext('2d');ctx.fillStyle='#ddc5a1';ctx.fillRect(0,0,512,512);let seed=7347;function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
+for(let i=0;i<18000;i++){let x=rnd()*512,y=rnd()*512;ctx.fillStyle=rnd()>.48?'rgba(110,70,40,0.06)':'rgba(255,255,255,.08)';ctx.fillRect(x,y,1.6+rnd()*3,1.6+rnd()*3);}
+ctx.strokeStyle='rgba(130,89,58,.16)';ctx.lineWidth=1;for(let y=0;y<512;y+=9){ctx.beginPath();ctx.moveTo(0,y+Math.sin(y)*2);ctx.lineTo(512,y+Math.sin(y+2)*2);ctx.stroke();}
+ctx.strokeStyle='rgba(255,255,255,.10)';for(let x=-200;x<700;x+=19){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x+150,512);ctx.stroke();}
+const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t;}
+function tube(points,radius,color,segments=48){const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)),false,'centripetal');const geo=new THREE.TubeGeometry(curve,segments,radius,8,false);const mat=new THREE.MeshStandardMaterial({color,roughness:.94,metalness:0,transparent:true,opacity:1});const mesh=new THREE.Mesh(geo,mat);mesh.castShadow=true;return mesh;}
+function torusAt(x,y,z,radius,tubeRadius,color){const mesh=new THREE.Mesh(new THREE.TorusGeometry(radius,tubeRadius,7,96),new THREE.MeshStandardMaterial({color,roughness:.9,metalness:.02}));mesh.rotation.x=Math.PI/2;mesh.position.set(x,y,z);return mesh;}
+// Fixed physical convention: AG (+Z) view is C–B–A.
+const coords={A:2.37,B:0,C:-2.37};
+// The entire HV/LV bushing factory below comes from the uploaded TapLab V6,
+// preserving its porcelain profiles, true four-hole LV flag, clamps and stud.
+function createTapLabBushingKit(THREE) {
+  const mat = {
+    hvCeramic: new THREE.MeshPhysicalMaterial({color:0x77392e, metalness:0.04, roughness:0.27, clearcoat:0.85, clearcoatRoughness:0.16}),
+    lvCeramic: new THREE.MeshPhysicalMaterial({color:0x4f2c29, metalness:0.04, roughness:0.28, clearcoat:0.8, clearcoatRoughness:0.18}),
+    brass: new THREE.MeshStandardMaterial({color:0xc4974c, metalness:0.75, roughness:0.26}),
+    copper: new THREE.MeshStandardMaterial({color:0xc6824a, metalness:0.72, roughness:0.31}),
+    silver: new THREE.MeshStandardMaterial({color:0xa5b3c0, metalness:0.72, roughness:0.28}),
+    steel: new THREE.MeshStandardMaterial({color:0x586879, metalness:0.56, roughness:0.34}),
+    gasket: new THREE.MeshStandardMaterial({color:0x252c32, roughness:0.87}),
+    bolt: new THREE.MeshStandardMaterial({color:0xd1d7dc, metalness:0.79, roughness:0.26}),
+  };
+  function cylinder(parent, radiusTop, radiusBottom, height, y, material, sides=48, x=0, z=0) {
+    const mesh=new THREE.Mesh(new THREE.CylinderGeometry(radiusTop,radiusBottom,height,sides),material);
+    mesh.position.set(x,y,z); mesh.castShadow=true; mesh.receiveShadow=true; parent.add(mesh); return mesh;
+  }
+  function box(parent,w,h,d,x,y,z,material){
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
+    mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;
+  }
+  function torus(parent,r,t,y,material){
+    const mesh=new THREE.Mesh(new THREE.TorusGeometry(r,t,12,64),material);
+    mesh.rotation.x=Math.PI/2;mesh.position.y=y;mesh.castShadow=true;parent.add(mesh);return mesh;
+  }
+  function bolt(parent,x,z,y){
+    cylinder(parent,.055,.055,.052,y,mat.bolt,6,x,z);
+    box(parent,.057,.012,.012,x,y+.029,z,mat.steel);
+  }
+  function hexNut(parent,r,y){return cylinder(parent,r,r,.105,y,mat.silver,6)}
+  function porcelain(parent, profile, material) {
+    const geo=new THREE.LatheGeometry(profile.map(p=>new THREE.Vector2(p[0],p[1])),72);
+    const mesh=new THREE.Mesh(geo,material);
+    mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;
+  }
+  function commonBase(parent, r){
+    cylinder(parent,r+.09,r+.09,.08,.035,mat.steel);
+    cylinder(parent,r,r,.045,.095,mat.gasket);
+    cylinder(parent,r*.91,r*.94,.075,.16,mat.brass);
+    for(const x of [-.29,.29])for(const z of [-.29,.29])bolt(parent,x,z,.085);
+  }
+  function createHV({height=1.95,sheds=5}={}){
+    sheds=Math.round(Math.max(2,Math.min(8,sheds)));
+    height=Math.max(1.45,Math.min(2.65,height));
+    const root=new THREE.Group();root.name='HV porcelain bushing – unconnected';
+    commonBase(root,.29);
+    const bottom=.20, top=height+.18;
+    const profile=[[0,.19],[.22,.19],[.245,.24],[.22,.34],[.17,.42]];
+    const start=.52, span=height-.46;
+    for(let i=0;i<sheds;i++){
+      const spacing=span/sheds, y=start+(i+.35)*spacing;
+      const a=Math.min(.115,spacing*.35);
+      profile.push([.176,y-1.25*a],[.205,y-a],[.36,y-.55*a],[.40,y],[.37,y+.45*a],[.20,y+.8*a],[.17,y+1.12*a]);
+    }
+    profile.push([.16,top-.10],[.18,top-.04],[.14,top+.06],[0,top+.06]);
+    porcelain(root,profile,mat.hvCeramic);
+    torus(root,.18,.028,top+.04,mat.brass);
+    cylinder(root,.102,.102,.38,top+.26,mat.silver,32);
+    hexNut(root,.145,top+.19);
+    hexNut(root,.134,top+.42);
+    cylinder(root,.118,.118,.06,top+.49,mat.brass,24);
+    root.userData.kind='HV';root.userData.unconnected=true;root.userData.sheds=sheds;root.userData.externalTerminalY=height+.70;
+    return root;
+  }
+  function flagBlade(parent){
+    // Four clean, through-cut holes in the real 3D blade (not painted circles).
+    const w=.48,h=.63;const shape=new THREE.Shape();
+    shape.moveTo(-w/2,0);shape.lineTo(w/2,0);shape.lineTo(w/2,h-.04);
+    shape.quadraticCurveTo(w/2,h,-w/2+.04,h);
+    shape.lineTo(-w/2,h);shape.lineTo(-w/2,0);
+    for(const x of [-.125,.125])for(const y of [.34,.53]){
+      const hole=new THREE.Path();hole.absarc(x,y,.044,0,Math.PI*2,true);shape.holes.push(hole);
+    }
+    const geom=new THREE.ExtrudeGeometry(shape,{depth:.075,bevelEnabled:true,bevelSegments:1,steps:1,bevelSize:.012,bevelThickness:.012,curveSegments:18});
+    geom.computeVertexNormals();
+    const blade=new THREE.Mesh(geom,mat.copper);
+    blade.position.set(0,1.21,.06);blade.castShadow=true;blade.receiveShadow=true;parent.add(blade);
+  }
+  function createLV({scale=1}={}){
+    scale=Math.max(.78,Math.min(1.22,scale));
+    const root=new THREE.Group();root.name='LV heavy-current bushing – unconnected';
+    commonBase(root,.315);
+    const outline=[
+      [0,.20],[.26,.20],[.305,.30],[.30,.37],
+      [.36,.43],[.39,.48],[.38,.525],[.28,.56],
+      [.26,.67],[.33,.71],[.34,.76],[.285,.80],
+      [.225,.85],[.195,.96],[.18,1.01],[0,1.01]
+    ];
+    porcelain(root,outline,mat.lvCeramic);
+    torus(root,.195,.034,1.01,mat.brass);
+    cylinder(root,.158,.158,.22,1.09,mat.copper);
+    cylinder(root,.218,.21,.10,1.18,mat.brass,32);
+    // Two-piece square brass clamping jaws; visible fixing bolts on front.
+    box(root,.52,.24,.27,0,1.20,-.035,mat.brass);
+    box(root,.53,.19,.10,0,1.20,.145,mat.brass);
+    for(const x of [-.18,.18]){
+      const head=cylinder(root,.064,.064,.038,0,mat.bolt,6,x,.19);
+      head.rotation.x=Math.PI/2;head.position.set(x,1.20,.216);
+    }
+    flagBlade(root);
+    root.scale.setScalar(scale);
+    root.userData.kind='LV';root.userData.unconnected=true;
+    return root;
+  }
+  function createSet({hvHeight=1.95,hvSheds=5,lvScale=1,showHV=true,showLV=true,neutral=true}={}) {
+    const root=new THREE.Group();root.name='TapLab V6 bushing set (no wiring)';
+    root.userData.isElectricalConnection=false;
+    const hvPositions=[-4.55,-3.10,-1.65];
+    const lvPositions=neutral?[.48,1.84,3.20,4.56]:[1.05,2.56,4.07];
+    const hv=[],lv=[];
+    if(showHV) hvPositions.forEach((x,i)=>{const part=createHV({height:hvHeight,sheds:hvSheds});part.position.set(x,0,0);part.userData.terminal=['A','B','C'][i];root.add(part);hv.push(part)});
+    if(showLV) lvPositions.forEach((x,i)=>{const part=createLV({scale:lvScale});part.position.set(x,0,0);part.userData.terminal=(neutral?['a','b','c','n']:['a','b','c'])[i];root.add(part);lv.push(part)});
+    return {group:root,hv,lv};
+  }
+  return {materials:mat,createHV,createLV,createSet};
+}
+
+// Two rows of THREE. No electrical connections or hidden cabling.
+const COVER_Y=6.08, HV_ROW_Z=-1.08, LV_ROW_Z=1.18;
+const bushingKitHolder={kit:null};
+const bushingNames={HV:['HVA','HVB','HVC'],LV:['LVA','LVB','LVC']};
+let coverWidth=7.18;
+function addUnconnectedBushings(){
+ labelOcclusionDirty=true;
+ disposeGroup(groupHVBushings);disposeGroup(groupLVBushings);groupBushings.remove(groupHVBushings,groupLVBushings);disposeGroup(groupBushings);bushingParts.clear();coverMeshes=[];
+ coverWidth=Math.max(7.18,(Math.max(bushingNames.HV.length,bushingNames.LV.length)-1)*2.37+2.44);
+ const plate=hardwareBox(groupBushings,V([0,COVER_Y,.08]),coverWidth,.16,3.72,0xa8b4bf);coverMeshes.push(plate);
+ for(const z of [-1.80,1.96])coverMeshes.push(hardwareBox(groupBushings,V([0,COVER_Y-.07,z]),coverWidth,.13,.07,0x8394a4));
+ const kit=createTapLabBushingKit(THREE);
+ for(const side of ['HV','LV']){const names=bushingNames[side],hv=side==='HV',z=hv?HV_ROW_Z:LV_ROW_Z,g=hv?groupHVBushings:groupLVBushings;
+ names.forEach((id,i)=>{const x=((names.length-1)/2-i)*2.37,part=hv?kit.createHV(currentRatings?.profile||{height:1.95,sheds:3}):kit.createLV({scale:1});part.position.set(x,COVER_Y+.08,z);part.userData.terminal=id;g.add(part);
+ const stud=new THREE.Mesh(new THREE.CylinderGeometry(hv?.075:.14,hv?.075:.14,.34,24),new THREE.MeshStandardMaterial({color:0xb98a46,metalness:.65,roughness:.35}));stud.position.y=-.25;part.add(stud);
+ const terminalY=hv?(part.userData.externalTerminalY+.08):1.92;
+ const tag=registerManagedLabel(makeEquipmentLabel(bushingLabelLines(id,side),hv),{spaceObject:g,localPoint:[x,COVER_Y+terminalY,z],ignoreObject:part});tag.userData.labelKind='bushing';tag.userData.labelSide=side;tag.position.set(x,COVER_Y+terminalY+.43,z);tag.scale.set(currentRatings?1.75:.82,currentRatings?.64:.39,1);g.add(tag);bushingParts.set(id,{group:part,side,internalPosition:[x,COVER_Y-.34,z],terminalPosition:[x,COVER_Y+terminalY,z],sheds:hv?part.userData.sheds:2});});}
+ groupBushings.add(groupHVBushings,groupLVBushings);groupBushings.position.y=state.bushingLift;groupBushings.visible=state.showBushings;groupHVBushings.visible=state.showHV;groupLVBushings.visible=state.showLV;applyLabelMode();
+}
+
+// A separate ADDITION inside the unchanged V5 winding bore:
+// a foil-style low-voltage cylinder with two independent S/F free leads per phase.
+// The user's uploaded V5 did not contain distinct LV winding bodies or LV leads.
+const lvLeadParts=new Map();
+function lvFlatStrip(points,width,thickness,color,segments=48){
+ const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)),false,'centripetal');
+ const vertices=[],indices=[];
+ for(let i=0;i<=segments;i++){
+  const t=i/segments,p=curve.getPoint(t),d=curve.getTangent(t).normalize();
+  const u=new THREE.Vector3(1,0,0),v=new THREE.Vector3().crossVectors(d,u).normalize();
+  for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
+   const q=p.clone().addScaledVector(u,a*width/2).addScaledVector(v,b*thickness/2);vertices.push(q.x,q.y,q.z);
+  }
+  if(i>0)for(let j=0;j<4;j++){const a=(i-1)*4+j,b=(i-1)*4+(j+1)%4,c=i*4+(j+1)%4,e=i*4+j;indices.push(a,b,c,a,c,e);}
+ }
+ const k=segments*4;indices.push(0,2,1,0,3,2,k,k+1,k+2,k,k+2,k+3);
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));geo.setIndex(indices);geo.computeVertexNormals();
+ const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color,metalness:.45,roughness:.48,side:THREE.DoubleSide,flatShading:true}));mesh.castShadow=true;return mesh;
+}
+function addLVWindings(){
+ labelOcclusionDirty=true;
+ const copper=new THREE.MeshStandardMaterial({color:0xc98954,metalness:.32,roughness:.58,side:THREE.DoubleSide});
+ const innerCopper=new THREE.MeshStandardMaterial({color:0xa56c45,metalness:.24,roughness:.75,side:THREE.BackSide});
+ for(const phase of ['A','B','C']){
+  const x=coords[phase],root=new THREE.Group();root.position.x=x;root.name='Added concentric LV foil '+phase;
+  const cyl=new THREE.Mesh(new THREE.CylinderGeometry(.49,.49,2.68,80,1,true),copper);cyl.position.y=2.01;root.add(cyl);
+  const inner=new THREE.Mesh(new THREE.CylinderGeometry(.30,.30,2.68,80,1,true),innerCopper);inner.position.y=2.01;root.add(inner);
+  for(const y of [.67,3.35]){
+    const ring=new THREE.Mesh(new THREE.RingGeometry(.30,.49,80),new THREE.MeshStandardMaterial({color:0xdd9d6b,side:THREE.DoubleSide,roughness:.6}));
+    ring.rotation.x=-Math.PI/2;ring.position.y=y;root.add(ring);
+  }
+  for(let y=.78;y<3.28;y+=.18)root.add(torusAt(0,y,0,.492,.009,0xa8693e));
+  groupLVWindings.add(root);
+
+  // Foil-winding style exits: both strips travel on the top surface first, then rise on the same side.
+  const topY=3.36, riseZ=.45, lvTerminalY=4.85;
+
+  const sAnchor=[x+.12,topY,.275];
+  const sPoints=[sAnchor,[x+.12,3.44,.30],[x+.12,3.52,.38],[x+.12,3.59,.45],[x+.12,3.72,.49],[x+.12,4.20,.49],[x+.12,lvTerminalY,.49]];
+  const sLead=lvFlatStrip(sPoints,.28,.090,0xc99669,60);sLead.name='LV '+phase+'.S free lead';
+  groupLVLeads.add(sLead);
+  const sTerminal=sPoints.at(-1),sTip=lvFlatStrip([sTerminal,[sTerminal[0],sTerminal[1]+.15,sTerminal[2]]],.28,.090,0xb36e3e,8);groupLVLeads.add(sTip);
+  const sTag=registerManagedLabel(makeCanvasLabel('S','#92572f'),{worldPoint:sTerminal,ignoreObject:sLead});sTag.userData.labelKind='lead';sTag.userData.labelSide='LV';sTag.scale.set(.29,.22,1);sTag.position.set(sTerminal[0]-.23,4.35,.49);sTag.material.depthTest=false;sTag.renderOrder=11;sTag.userData.lvLeadLabel=true;sTag.visible=state.showLabels;groupLVLeads.add(sTag);
+  lvLeadParts.set(phase+':S',{phase,label:'S',anchor:sAnchor,output:[sTerminal[0],sTerminal[1]+.15,sTerminal[2]],connected:false});
+
+  // Outer foil end: rise above HV annulus, then sweep radially outward before the vertical terminal.
+  const fAnchor=[x+.12,topY,.475];
+  const fPoints=[fAnchor,[x+.12,3.46,.49],[x+.12,3.59,.57],[x+.12,3.62,.76],[x+.12,3.66,.90],[x+.12,3.76,1.00],[x+.12,3.91,1.04],[x+.12,4.20,1.04],[x+.12,lvTerminalY,1.04]];
+  const fLead=lvFlatStrip(fPoints,.28,.090,0xc99669,52);fLead.name='LV '+phase+'.F free lead';
+  groupLVLeads.add(fLead);
+  const fTerminal=fPoints.at(-1),fTip=lvFlatStrip([fTerminal,[fTerminal[0],fTerminal[1]+.15,fTerminal[2]]],.28,.090,0xb36e3e,8);groupLVLeads.add(fTip);
+  const fTag=registerManagedLabel(makeCanvasLabel('F','#92572f'),{worldPoint:fTerminal,ignoreObject:fLead});fTag.userData.labelKind='lead';fTag.userData.labelSide='LV';fTag.scale.set(.29,.22,1);fTag.position.set(fTerminal[0]+.23,4.35,1.04);fTag.material.depthTest=false;fTag.renderOrder=11;fTag.userData.lvLeadLabel=true;fTag.visible=state.showLabels;groupLVLeads.add(fTag);
+  lvLeadParts.set(phase+':F',{phase,label:'F',anchor:fAnchor,output:[fTerminal[0],fTerminal[1]+.15,fTerminal[2]],connected:false});
+ }
+ groupLVWindings.visible=state.showLVWindings;
+ groupLVLeads.visible=state.showLVWindings;
+}
+
+function buildWinding(phase,x,paper){const g=new THREE.Group();g.name='Winding '+phase;g.position.x=x;
+const mat=new THREE.MeshStandardMaterial({map:paper,roughness:1,metalness:0,side:THREE.DoubleSide});
+const outer=new THREE.Mesh(new THREE.CylinderGeometry(1.12,1.12,2.82,96,1,true),mat);outer.position.y=2.05;outer.castShadow=true;outer.receiveShadow=true;g.add(outer);
+const inner=new THREE.Mesh(new THREE.CylinderGeometry(.62,.62,2.85,96,1,true),new THREE.MeshStandardMaterial({color:0x8a7155,roughness:1,side:THREE.BackSide}));inner.position.y=2.05;g.add(inner);
+for(const y of [.64,3.46]){const ann=new THREE.Mesh(new THREE.RingGeometry(.62,1.12,96),new THREE.MeshStandardMaterial({color:0xd2b58d,roughness:1,side:THREE.DoubleSide}));ann.rotation.x=-Math.PI/2;ann.position.y=y;g.add(ann);g.add(torusAt(0,y,0,1.115,.024,0xa88a66));g.add(torusAt(0,y,0,.62,.018,0xc1a07b));}
+// Visible independent layer edges on the upper annulus, like the exposed
+// concentric paper and conductor layers in the factory reference photograph.
+for(let i=0;i<8;i++){
+ const r=.66+i*.058;
+ g.add(torusAt(0,3.487+(i%2)*.004,0,r,.011,i%2?0x927654:0xe6d2b3));
+}
+const blockMaterial=new THREE.MeshStandardMaterial({color:0x9f8c72,roughness:1});
+for(let i=0;i<14;i++){
+ const a=i*Math.PI*2/14;
+ // HV exits now occupy the REAR semicircle (-Z); reserve that space for conductors.
+ if(Math.cos(a)<-.20)continue;
+ const block=new THREE.Mesh(new THREE.BoxGeometry(.09,.045,.12),blockMaterial);
+ block.position.set(.95*Math.sin(a),3.51,.95*Math.cos(a));block.rotation.y=a;g.add(block);
+}
+const windingBands=[.88,1.12,1.36,1.60,1.84,2.08,2.32,2.56,2.80,3.04,3.28];for(const y of windingBands){const t=torusAt(0,y,0,1.125,.008,0xb69d7a);t.material.transparent=true;t.material.opacity=.55;g.add(t);}
+for(const [yy,xx] of [[.3,-.5],[.3,.5]]){const foot=new THREE.Mesh(new THREE.BoxGeometry(.45,.25,1.9),new THREE.MeshStandardMaterial({color:0xc5ad85,roughness:.85}));foot.position.set(xx,yy,0);foot.castShadow=true;g.add(foot);}
+const phaseLabel=registerManagedLabel(makeCanvasLabel(phase,'#153954'),{spaceObject:g,localPoint:[0,1.56,1.22],ignoreObject:g});phaseLabel.userData.labelKind='phase';phaseLabel.userData.labelSide='LV';phaseLabel.position.set(0,1.56,1.22);phaseLabel.scale.set(.78,.47,1);g.add(phaseLabel);const rearPhaseLabel=registerManagedLabel(makeCanvasLabel(phase,'#153954'),{spaceObject:g,localPoint:[0,1.56,-1.22],ignoreObject:g});rearPhaseLabel.userData.labelKind='phase';rearPhaseLabel.userData.labelSide='HV';rearPhaseLabel.position.set(0,1.56,-1.22);rearPhaseLabel.scale.set(.78,.47,1);g.add(rearPhaseLabel);
+groupWindings.add(g);return g;}
+function addBoards(){
+ groupBoards.clear();
+ const fiber=new THREE.MeshStandardMaterial({color:0xc0a986,roughness:1});
+ // The support follows the HV cable bank to the rear (-Z) side.
+ const back=new THREE.Mesh(new THREE.BoxGeometry(7.15,1.02,.18),fiber);
+ back.position.set(0,3.98,-.40);back.castShadow=true;back.receiveShadow=true;groupBoards.add(back);
+ const edge=new THREE.Mesh(new THREE.BoxGeometry(7.3,.085,.28),
+  new THREE.MeshStandardMaterial({color:0xcbb695,roughness:1}));
+ edge.position.set(0,3.64,-.41);groupBoards.add(edge);
+ for(const x of [-3.53,-1.17,1.18,3.53]){
+  const brace=new THREE.Mesh(new THREE.BoxGeometry(.10,.90,.20),
+   new THREE.MeshStandardMaterial({color:0xa98e68,roughness:1}));
+  brace.position.set(x,4.00,-.42);groupBoards.add(brace);
+ }
+}
+// The top annular edge, not the middle of the cylinder, defines EVERY exit.
+const TOP_RIM_Y=3.488, TOP_RIM_RADIUS=1.125;
+function leadAnchor(phase,lead){
+ const cx=coords[phase];
+ const order=hvExitOrder(),slot=order.findIndex(t=>String(t)===String(lead));
+ const localX=((order.length-1)/2-slot)*state.spacing;
+ const z=-Math.sqrt(Math.max(.025,TOP_RIM_RADIUS**2-localX**2));
+ return [cx+localX,TOP_RIM_Y,z];
+}
+function leadPoints(phase,lead){
+ const a=leadAnchor(phase,lead),n=Number(lead);
+ const x=a[0],y=a[1],z=a[2];
+ // All seven HV leads exit the top REAR rim (-Z), toward the HV bushing row.
+ // Independent cables rise without a downward return leg, preserving the V5 shape.
+ const top=state.bendHeight-.45;
+ return [a,
+  [x,y+.10,z-.10],
+  [x,3.72,-1.16],
+  [x,3.90,-1.16],
+  [x,top-.12,-1.16],
+  [x,top,-1.16]
+ ];
+}
+function makeLead(phase,lead){
+ const points=leadPoints(phase,lead),root=new THREE.Group();root.name=phase+':'+lead;
+ root.userData={phase,lead};
+ const main=tube(points,lead==='1'?.052:.047,0xbda17b,82);
+ main.userData={phase,lead,pick:true};main.name='Insulated lead '+phase+'-'+lead;
+ root.add(main);hitMeshes.push(main);
+ // Paper sleeve begins at the actual top-edge origin and follows the upright cable.
+ const sleeve=tube(points.slice(0,5),.072,0xd2b58c,48);
+ sleeve.userData={phase,lead,pick:true};sleeve.name='Paper exit sleeve '+phase+'-'+lead;
+ root.add(sleeve);hitMeshes.push(sleeve);
+ // Dark sleeve opening where the conductor leaves the end of the sleeve.
+ const v0=new THREE.Vector3(...points[3]),v1=new THREE.Vector3(...points[4]);
+ const direction=v1.clone().sub(v0).normalize();
+ const mouth=new THREE.Mesh(new THREE.TorusGeometry(.068,.010,8,20),
+   new THREE.MeshStandardMaterial({color:0x947250,roughness:1,transparent:true,opacity:1}));
+ mouth.position.copy(v1);mouth.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),direction);
+ root.add(mouth);
+ // A short copper end identifies the conductor tip; no terminal block yet.
+ const tip=points.at(-1),b=[tip[0],tip[1]+.12,tip[2]];
+ const copper=tube([tip,b],.025,0xa76837,8);
+ copper.userData={phase,lead,pick:true};root.add(copper);hitMeshes.push(copper);
+ const collar=new THREE.Mesh(new THREE.SphereGeometry(.077,12,10),
+   new THREE.MeshStandardMaterial({color:0xc4a17a,roughness:.9,transparent:true,opacity:1}));
+ collar.position.set(...points[0]);root.add(collar);
+ const label=registerManagedLabel(makeCanvasLabel(lead,lead==='1'?'#2f6696':'#784b26',lead==='1'),{worldPoint:tip,ignoreObject:root});label.userData.labelKind='lead';label.userData.labelSide='HV';
+ label.scale.set(Math.min(.28,state.spacing*.94),.22,1);
+ label.position.set(tip[0],tip[1]-.31,-1.35);
+ label.material.depthTest=false;label.renderOrder=10;groupLabels.add(label);
+ groupLeads.add(root);
+ leadParts.set(key(phase,lead),{root,main,sleeve,mouth,copper,collar,label,points,anchor:points[0],phase,lead});
+}
+function disposeGroup(group){for(const c of [...group.children]){group.remove(c);c.traverse(o=>{if(o.isMesh||o.isSprite){if(o.isMesh)o.geometry?.dispose();for(const m of (Array.isArray(o.material)?o.material:[o.material])){if(o.isSprite)m?.map?.dispose();m?.dispose();}}});}}
+function rebuildLeads(){labelOcclusionDirty=true;if(!groupLeads)return;for(const part of leadParts.values()){if(part.label.parent)part.label.parent.remove(part.label);part.label.material.map?.dispose();part.label.material.dispose();}leadParts.clear();hitMeshes=[];disposeGroup(groupLeads);
+for(const p of ['A','B','C'])for(const t of hvExitOrder())makeLead(p,String(t));updateMaterials();applyLabelMode();rebuildWires();}
+function updateMaterials(){if(!leadParts.size)return;
+ for(const p of leadParts.values()){
+  const sel=(state.phase==='all'||p.phase===state.phase)&&(state.lead==='all'||p.lead===state.lead);
+  const focused=state.phase!=='all'||state.lead!=='all',fade=focused&&state.isolate&&!sel;
+  p.main.material.color.setHex(focused&&sel?0x237bb5:0xbda17b);
+  p.sleeve.material.color.setHex(focused&&sel?0x93c5dc:0xd2b58c);
+  p.collar.material.color.setHex(focused&&sel?0x237bb5:0xc4a17a);
+  for(const part of [p.main,p.sleeve,p.mouth,p.collar,p.copper])part.material.opacity=fade?.14:1;
+  p.label.userData.baseOpacity=fade?.16:1;p.label.material.opacity=fade?.16:1;
+ }
+}
+
+let tapGroup=null, tapSliders=[], coverMeshes=[], pinPositions=new Map(), pinLabelGroup=null, wireGroup=null;
+const wiring={none:new Map(),star:new Map(),delta:new Map()};
+const activeWires=()=>wiring[state.tapType];
+const pinCount=()=>state.pinCounts[state.tapType]||5;
+const tapColumns=()=>pinCount();
+const tapSteps=()=>state.tapType==='delta'?Math.max(1,pinCount()-1):pinCount();
+const tapPitch=()=>state.spacing*1.025;
+const tapCenter=ph=>(coords[ph]-state.spacing/2)*1.025;
+const tapOffset=()=> state.tapType==='delta' ? (state.tapPosition-pinCount()/2)*tapPitch() : ((tapColumns()+1)/2-state.tapPosition)*tapPitch();
+function syncTapControls(){const n=pinCount();const order=hvExitOrder();const buttons=$('#leadButtons');for(const b of [...buttons.querySelectorAll('button')])if(b.dataset.lead!=='all')b.remove();for(const t of order){const b=document.createElement('button');b.dataset.lead=String(t);b.textContent=t;b.setAttribute('aria-pressed',String(state.lead===String(t)));buttons.append(b);}if(state.lead!=='all'&&!order.map(String).includes(state.lead))setChoice('lead','all');$('#pinCount').disabled=state.tapType==='delta'||!!importedRaw;$('#pinCount').value=n;$('#pinCountVal').value=n;$('#tapPosition').max=tapSteps();state.tapPosition=Math.min(state.tapPosition,tapSteps());$('#tapPosition').value=state.tapPosition;$('#tapVal').value=state.tapPosition;renderDeltaCard();}
+function refreshDestinations(old){const p=$('#wirePin'),source=$('#wireLead').value,lv=source.startsWith('LV:')||buses.get(source)?.side==='LV';p.replaceChildren();if(!lv)for(const k of pinPositions.keys())p.add(new Option('TC-'+k,k));for(const [k,v] of bushingParts)if((v.side==='LV')===lv)p.add(new Option('Bushing '+k,'B:'+k));if([...p.options].some(o=>o.value===old))p.value=old;}
+function refreshWireUI(){const l=$('#wireLead'),oldL=l.value,oldP=$('#wirePin').value;l.replaceChildren();for(const ph of ['A','B','C']){for(const i of hvExitOrder())l.add(new Option('HV '+ph+'-'+i,ph+':'+i));for(const k of ['S','F'])l.add(new Option('LV '+ph+'-'+k,'LV:'+ph+':'+k));}for(const [id,bus] of buses)l.add(new Option(bus.name,id));if([...l.options].some(o=>o.value===oldL))l.value=oldL;refreshDestinations(oldP);$('#wireList').textContent=[...activeWires()].map(([a,b])=>a.replaceAll(':','-')+' → '+(b.startsWith('B:')?'Bushing '+b.slice(2):'TC-'+b)).join('   |   ');}
+$('#wireLead').onchange=()=>refreshDestinations();
+// Routing, electrical assignments and geometry are intentionally independent.
+const routingReport=new Map();
+const V=p=>new THREE.Vector3(...p);
+const clearance=()=>Number($('#routeGap').value);
+function roundedPath(points,radius){
+ const pts=points.map(p=>p.clone()).filter((p,i,a)=>!i||p.distanceTo(a[i-1])>1e-5),path=new THREE.CurvePath();
+ let prev=pts[0];
+ for(let i=1;i<pts.length-1;i++){
+  const a=pts[i-1],b=pts[i],c=pts[i+1],u=a.clone().sub(b).normalize(),w=c.clone().sub(b).normalize(),angle=Math.acos(THREE.MathUtils.clamp(u.dot(w),-1,1));
+  if(angle>Math.PI-.015)continue;
+  if(angle<.03)return null;
+  const d=radius/Math.tan(angle/2);if(d>.46*Math.min(a.distanceTo(b),c.distanceTo(b)))return null;
+  const p=b.clone().addScaledVector(u,d),q=b.clone().addScaledVector(w,d);
+  const center=b.clone().addScaledVector(u.clone().add(w).normalize(),radius/Math.sin(angle/2));
+  const from=p.clone().sub(center),to=q.clone().sub(center),axis=from.clone().cross(to).normalize(),sweep=Math.PI-angle;
+  if(prev.distanceTo(p)>1e-6)path.add(new THREE.LineCurve3(prev,p));
+  // Circular arc, sampled into short straight pieces; no spline overshoot.
+  let last=p;for(let k=1;k<=16;k++){const next=center.clone().add(from.clone().applyAxisAngle(axis,sweep*k/16));path.add(new THREE.LineCurve3(last,next));last=next;}prev=q;
+ }
+ if(prev.distanceTo(pts.at(-1))>1e-6)path.add(new THREE.LineCurve3(prev,pts.at(-1)));return path;
+}
+function rectangularMesh(curve,width,thick,color){
+ const n=Math.max(12,Math.ceil(curve.getLength()/.015)),vertices=[],idx=[];let u=new THREE.Vector3(1,0,0),last=null;
+ for(let i=0;i<=n;i++){
+  const t=i/n,p=curve.getPointAt(t),d=curve.getPointAt(Math.min(1,t+.0005)).sub(curve.getPointAt(Math.max(0,t-.0005))).normalize();
+  if(last)u.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(last,d));
+  u.addScaledVector(d,-u.dot(d));if(u.lengthSq()<1e-8)u.set(0,0,1).addScaledVector(d,-d.z);u.normalize();const v=d.clone().cross(u).normalize();last=d;
+  for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]]){const q=p.clone().addScaledVector(u,a*width/2).addScaledVector(v,b*thick/2);vertices.push(...q.toArray());}
+  if(i)for(let j=0;j<4;j++){const a=(i-1)*4+j,b=(i-1)*4+(j+1)%4,c=i*4+(j+1)%4,e=i*4+j;idx.push(a,b,c,a,c,e);}
+ }
+ const k=n*4;idx.push(0,2,1,0,3,2,k,k+1,k+2,k,k+2,k+3);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));g.setIndex(idx);g.computeVertexNormals();return new THREE.Mesh(g,new THREE.MeshStandardMaterial({color,metalness:.7,roughness:.34,side:THREE.DoubleSide}));
+}
+function hardwareBox(parent,p,w,h,d,color=0xb87949){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color,metalness:.7,roughness:.38}));o.position.copy(p);parent.add(o);return o;}
+function boltAt(parent,p,axis,r=.035){for(const [h,rad,shift,col,sides] of [[.018,r*1.3,0,0x91999e,20],[.042,r,.024,0x42474b,6]]){const o=new THREE.Mesh(new THREE.CylinderGeometry(rad,rad,h,sides),new THREE.MeshStandardMaterial({color:col,metalness:.75,roughness:.3}));o.position.copy(p).addScaledVector(axis,shift);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),axis);parent.add(o);}}
+function TerminalRegistry(entries){
+ const nodes=new Map();for(const [a,b] of entries){if(!nodes.has(b))nodes.set(b,[]);nodes.get(b).push(a);}
+ const slots=new Map();for(const [b,leads] of nodes){const bp=b.startsWith('B:')?bushingParts.get(b.slice(2)):null,raw=bp?bp.internalPosition:pinPositions.get(b);if(!raw)continue;
+  const center=V(raw).add(new THREE.Vector3(0,state.bushingLift,0)),lv=bp?.side==='LV',capacity=terminalLimit('bushing',lv?'LV':'HV');
+  for(let i=0;i<leads.length;i++){if(i>=capacity)continue;const offset=(i-(Math.min(capacity,leads.length)-1)/2);let end=center.clone();
+   if(lv){end.y-=.16;end.z+=offset*.36;}
+   else if(bp){end.y-=.10;end.x+=offset*.19;}
+   else{end.z-=.10;end.y+=offset*.15;}
+   slots.set(leads[i],{b,bp,lv,end,center,count:Math.min(capacity,leads.length)});
+  }
+ }return slots;
+}
+function routeCandidates(start,slot,lv){
+ const e=slot.end,dy=e.y-start.y,out=[];
+ if(lv){ // Straight rigid spans and controlled-radius transitions. No flexible splines.
+  if(dy<.22)return out;
+  for(const f of [.27,.36,.44,.20]){const p=start.clone();p.y+=dy*f;const q=e.clone();q.y-=dy*f;out.push([start,p,q,e]);}
+  // Alternative front-side plane for displaced phases.
+  for(const z of [1.46,1.68,1.82]){const p=start.clone();p.y+=dy*.23;out.push([start,p,new THREE.Vector3(start.x,start.y+dy*.44,z),new THREE.Vector3(e.x,start.y+dy*.64,z),new THREE.Vector3(e.x,e.y-dy*.17,e.z),e]);}
+ }else if(!slot.bp){
+  if(dy<.12)return out;
+  for(const f of [.48,.64,.34,.78,.20]){const p=start.clone();p.y+=dy*f;const q=e.clone();q.z-=.18;out.push([start,p,q,e]);}
+  for(const z of [-1.40,-1.60,-1.78])for(const f of [.38,.60])out.push([start,new THREE.Vector3(start.x,start.y+dy*.18,start.z),new THREE.Vector3(start.x,start.y+dy*f,z),new THREE.Vector3(e.x,start.y+dy*f,z),new THREE.Vector3(e.x,e.y,e.z-.18),e]);
+ }else{
+  if(dy<.15)return out;
+  for(const z of [-1.52,-1.70,-1.86,-1.34])for(const f of [.45,.65,.30])out.push([start,new THREE.Vector3(start.x,start.y+dy*.16,start.z),new THREE.Vector3(start.x,start.y+dy*f,z),new THREE.Vector3(e.x,start.y+dy*.75,z),new THREE.Vector3(e.x,e.y-.15,e.z),e]);
+  out.push([start,new THREE.Vector3(start.x,start.y+dy*.28,start.z),new THREE.Vector3(e.x,e.y-dy*.28,e.z),e]);
+ }return out;
+}
+function ClearanceChecker(){
+ const obstacles=buildMechanicalObstacles({state,leadParts,lvLeadParts,pinPositions,bushingParts,windingWorld,coords}),accepted=[],gap=Math.max(.015,clearance());
+ function valid(route){const {pts,r,a,b}=route,arr=pts.map(p=>p.toArray()),ka='W:'+a,kb=(b.startsWith('B:')?'BU:':'P:')+b;
+  for(const p of arr)if(p[1]+r>6.0+state.bushingLift||p[1]-r<3.50||Math.abs(p[0])+r>coverWidth/2||Math.abs(p[2])+r>1.98)return false;
+  for(let i=1;i<arr.length;i++){const l=arr[i-1],h=arr[i];for(const o of obstacles){if(o.terminal===ka&&distance3(l,arr[0])<.23||o.terminal===kb&&distance3(h,arr.at(-1))<.23)continue;if(segmentObstacleHit(l,h,o,r+gap))return false;}
+   for(const f of accepted){const lim=r+f.r+gap;for(let j=1;j<f.pts.length;j++){const u=f.pts[j-1].toArray(),v=f.pts[j].toArray();if(!segmentBoundsSeparated(l,h,u,v,lim)&&routeDistance(l,h,u,v)<lim)return false;}}
+  }return true;
+ }return {valid,accepted};
+}
+function renderJoint(slot,group,drawn){const {center:c,end:e,b,bp,lv,count}=slot;
+ if(!drawn.has(b)){drawn.add(b);if(lv){hardwareBox(group,c.clone().add(new THREE.Vector3(0,-.055,0)),.38,.12,count>1?.56:.24);boltAt(group,c.clone().add(new THREE.Vector3(0,-.12,0)),new THREE.Vector3(0,-1,0),.055);}
+ else if(bp){hardwareBox(group,c.clone().add(new THREE.Vector3(0,-.045,0)),count>1?.34:.16,.09,.16);boltAt(group,c.clone().add(new THREE.Vector3(0,-.10,0)),new THREE.Vector3(0,-1,0),.044);}
+ else{hardwareBox(group,c.clone().add(new THREE.Vector3(0,0,-.055)),Math.min(.09,tapPitch()*.58),count>1?.24:.10,.11);}}
+ if(lv){hardwareBox(group,e.clone().add(new THREE.Vector3(0,-.025,0)),.27,.15,.09);boltAt(group,e.clone().add(new THREE.Vector3(0,-.035,.052)),new THREE.Vector3(0,0,1),.04);}
+ else{const axis=bp?new THREE.Vector3(0,1,0):new THREE.Vector3(0,0,-1);boltAt(group,e.clone(),axis,.029);}
+}
+function rebuildWires(){
+ if(!scene||importing)return;if(wireGroup){scene.remove(wireGroup);disposeGroup(wireGroup);}wireGroup=new THREE.Group();scene.add(wireGroup);routingReport.clear();previewAudit=[];
+ const entries=[...activeWires()].sort(([a],[b])=>a.localeCompare(b)),slots=TerminalRegistry(entries),check=ClearanceChecker(),drawn=new Set(); renderBuses(check,slots,drawn);
+ for(const [a,b] of entries){if(a.startsWith('BUS:'))continue;
+ if(automaticPlan?.regular.some(([u,v])=>u===a&&v===b)){routingReport.set(a,'Automatic routing stage');continue;}const lv=a.startsWith('LV:'),part=lv?lvLeadParts.get(a.slice(3)):leadParts.get(a),slot=slots.get(a);if(!part||!slot){routingReport.set(a,'Terminal capacity / terminal unavailable');continue;}
+ const t=lv?part.output:part.points.at(-1),start=V(windingWorld(lv?t:[t[0],t[1]+.12,t[2]]));let chosen=null;
+ for(const candidate of routeCandidates(start,slot,lv)){for(const radius of (lv?[.12,.09,.06]:[.14,.10,.07])){const path=roundedPath(candidate,radius);if(!path)continue;const route={a,b,end:slot.end,pts:path.getSpacedPoints(Math.max(40,Math.ceil(path.getLength()/.018))),r:lv?Math.hypot(.13,.0425):.035,path};if(check.valid(route)){chosen=route;break;}}if(chosen)break;}
+ if(!chosen){routingReport.set(a,'No clear route in available space');continue;}check.accepted.push(chosen);routingReport.set(a,'Routed');
+ const mesh=lv?rectangularMesh(chosen.path,.26,.085,0xb36e3e):new THREE.Mesh(new THREE.TubeGeometry(chosen.path,Math.max(48,Math.ceil(chosen.path.getLength()/.018)),.035,12,false),new THREE.MeshStandardMaterial({color:0xb39770,roughness:.91}));mesh.name=a+' to '+b;wireGroup.add(mesh);renderJoint(slot,wireGroup,drawn);
+ }
+ drawAutomaticPreview();
+ refreshRouteEditor();
+ const rejected=[...routingReport].filter(([a,s])=>s!=='Routed');$('#clearanceStatus').textContent=(state.lang==='tr'?'Çizilen: ':'Routed: ')+([...routingReport.values()].filter(v=>v==='Routed').length)+' / '+routingReport.size+(rejected.length?' · '+rejected.map(([a,s])=>a+' '+s).join('; '):'');
+}
+$('#routeGap').oninput=()=>{$('#routeGapVal').value=$('#routeGap').value;};$('#routeGap').onchange=rebuildWires;
+function wireMessage(en,tr){$('#wireStatus').textContent=state.lang==='tr'?tr:en;}
+$('#connectWire').onclick=()=>{const m=activeWires(),a=$('#wireLead').value,b=$('#wirePin').value;if(automaticPlan){wireMessage('Clear automatic connections before manual editing.','Manuel düzenleme için otomatik bağlantıları silin.');return;}const limit=terminalLimit('bushing',bushingParts.get(b.slice(2))?.side==='LV'?'LV':'HV');if([...m].filter(([u,v])=>u!==a&&v===b).length>=limit){wireMessage('Maximum '+limit+' cable(s) at this terminal. Use a junction for AG.','Uç kapasitesi aşıldı. AG için ortak bağlantı kullanın.');return;}if(!a||!b||(!pinPositions.has(b)&&!bushingParts.has(b.slice(2))))return;if(!a.startsWith('BUS:'))for(const bus of buses.values())bus.members.delete(a);m.set(a,b);refreshBusUI();rebuildWires();refreshWireUI();wireMessage(routingReport.get(a)==='Routed'?'Connection routed.':'Assignment saved; physical route unavailable.',routingReport.get(a)==='Routed'?'Bağlantı çizildi.':'Bağlantı kaydedildi; fiziksel rota yok.');};
+$('#removeWire').onclick=()=>{if(automaticPlan){wireMessage('Clear automatic connections first.','Önce otomatik bağlantıları silin.');return;}activeWires()?.delete($('#wireLead').value);rebuildWires();refreshWireUI();wireMessage('Lead disconnected.','Uç ayrıldı.');};
+$('#clearWires').onclick=()=>{if(automaticPlan){clearAutomatic();return;}activeWires()?.clear();rebuildWires();refreshWireUI();};
+$('#pinCount').oninput=e=>{const n=Number(e.target.value);state.pinCounts[state.tapType]=n;const m=activeWires();for(const [a,b] of m||[])if(Number(b.split('-')[1])>n)m.delete(a);syncTapControls();rebuildTap();wireMessage('Pin count updated; removed pins disconnected.','Pin sayısı güncellendi; kaldırılan pinlerin bağlantısı kesildi.');};
+$('#pinLabels').checked=false;$('#pinLabels').onchange=e=>{state.showPinLabels=false;if(pinLabelGroup)pinLabelGroup.visible=false;};
+$('#pinLabels').closest('label').style.display='none';
+function updateCover(){for(const m of coverMeshes){m.material.transparent=state.clearCover;m.material.opacity=state.clearCover?.18:1;m.material.depthWrite=!state.clearCover;m.material.needsUpdate=true;}}
+function rebuildTap(){
+ labelOcclusionDirty=true;
+ if(!scene)return;
+ for(const old of [...scene.children].filter(o=>o.userData?.tapAssembly||o===tapGroup)){scene.remove(old);disposeGroup(old);}tapGroup=null;pinLabelGroup=null;
+ tapSliders=[];pinPositions.clear();if(state.tapType==='none'){rebuildWires();refreshWireUI();return;}
+ tapGroup=new THREE.Group();tapGroup.name='HV '+state.tapType+' tap changer';tapGroup.userData.tapAssembly=true;tapGroup.userData.tapType=state.tapType;tapGroup.visible=$('#showSelector').checked;tapGroup.position.y=state.bushingLift;scene.add(tapGroup);
+ const delta=state.tapType==='delta';pinLabelGroup=new THREE.Group();tapGroup.add(pinLabelGroup);pinLabelGroup.visible=false;
+ function block(w,h,d,x,y,z,color,parent=tapGroup){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color,roughness:.65,metalness:color===0xb98a46?.55:.05}));o.position.set(x,y,z);parent.add(o);return o;}
+ function pin(x,y,z,r,h,color,parent=tapGroup,rx=0,ry=0,rz=0){const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,20),new THREE.MeshStandardMaterial({color,metalness:.55,roughness:.4}));o.position.set(x,y,z);o.rotation.set(rx,ry,rz);parent.add(o);return o;}
+ function horizontalPin(px,py,pz,len,r,id,index){
+  pin(px,py,pz,r,len,0xb98a46,tapGroup,Math.PI/2,0,0);
+  pin(px,py,pz+.19,r*1.18,.08,0xb98a46,tapGroup,Math.PI/2,0,0);
+  const rearTip=[px,py,pz-len/2];
+  pinPositions.set(id,rearTip);
+
+ }
+ block(6.86,.15,.32,0,5.56,.12,0x737d85);
+ for(const ph of ['A','B','C']){
+  const x=tapCenter(ph);
+  block(2.08,.18,.76,x,5.55,.12,0xa18b60);
+  for(let i=0;i<pinCount();i++){
+   const px=x+(i-(tapColumns()-1)/2)*tapPitch()*-1;
+   const py=5.37;
+   const pz=-.07;
+   const r=Math.min(.066,tapPitch()*.26);
+   const len=.56;
+   const terminal=delta?DELTA_ORDER[i]:i+1;
+   const id=ph+'-'+terminal;
+   horizontalPin(px,py,pz,len,r,id,terminal);
+  }
+  const slide=new THREE.Group();slide.position.set(x+tapOffset(),0,-.07);tapGroup.add(slide);
+  if(delta){
+   block(Math.max(.28,tapPitch()+.14),.12,.18,0,5.67,-.02,0x51606a,slide);
+   block(Math.max(.18,tapPitch()+.02),.08,.14,0,5.67,-.02,0xb98a46,slide);
+   block(.06,.26,.14,-tapPitch()/2,5.55,-.02,0xb98a46,slide);
+   block(.06,.26,.14, tapPitch()/2,5.55,-.02,0xb98a46,slide);
+  }else{
+   block(Math.min(.26,tapPitch()*.8),.14,.40,0,5.75,0,0x51606a,slide);
+   block(Math.min(.20,tapPitch()*.7),.10,.30,0,5.65,0,0xb98a46,slide);
+  }
+  if(!delta){
+   block(tapPitch()*(pinCount()-1)+.18,.08,.13,x,5.79,.28,0xb98a46);
+   pin(x,5.72,.38,.065,.22,0xb98a46,tapGroup,Math.PI/2,0,0);
+   pinPositions.set(ph+'-OUT',[x,5.72,.49]);
+   block(.12,.12,.36,0,5.72,.16,0xb98a46,slide);
+   block(.09,.32,.12,0,5.58,-.02,0xb98a46,slide);
+  }
+  tapSliders.push({slide,x});
+ }
+ pin(3.22,6.07,.10,.075,.90,0x737d85);pin(3.22,6.24,.10,.23,.12,0x737d85);const knob=block(.48,.13,.13,3.22,6.39,.10,0x344658);tapSliders.knob=knob;knob.rotation.y=(state.tapPosition-(tapSteps()+1)/2)*.45;rebuildWires();refreshWireUI();
+}
+function chooseTap(type){const changed=state.tapType!==type;state.tapType=type;if(changed&&scene)rebuildLeads();syncTapControls();$$('[data-tap]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tap===type)));$('#tapControls').hidden=type==='none';$('#workshopTap').hidden=type==='none';if(type==='none'){state.clearCover=false;$('#clearCover').checked=false;updateCover();}rebuildTap();if(type!=='none'){state.clearCover=true;$('#clearCover').checked=true;updateCover();if(camera)setView('exits');}}
+$$('[data-tap]').forEach(b=>b.onclick=()=>{if(importedRaw&&b.dataset.tap!==state.tapType){wireMessage('Clear automatic configuration before changing selector type.','Kademe tipini değiştirmeden önce otomatik bağlantıları sil.');return;}chooseTap(b.dataset.tap);});
+$('#tapPosition').oninput=e=>{state.tapPosition=Number(e.target.value);$('#tapVal').value=state.tapPosition;renderDeltaCard();};
+$('#clearCover').onchange=e=>{state.clearCover=e.target.checked;updateCover();};
+function animateTap(){for(const {slide,x} of tapSliders)slide.position.x+=(x+tapOffset()-slide.position.x)*.16;if(tapSliders.knob)tapSliders.knob.rotation.y+=((state.tapPosition-(tapSteps()+1)/2)*.45-tapSliders.knob.rotation.y)*.16;}
+
+const buses=new Map();let busSerial=0;
+function explicitWiring(raw){
+ const P=['A','B','C'], mod=n=>(n+3)%3, result={version:1};
+ for(const key of ['hv','lv']){
+  const s=raw[key], side=key.toUpperCase(), names=raw.bushings?.[side]|| (key==='hv'?['A','B','C',...(s.neutral?['N']:[])]:['a','b','c',...(s.neutral?['n']:[])]);
+  const lead=i=>s.coils[i].lead*s.coils[i].pol;
+  const terminal=(i,first)=>side+'-'+P[i]+'-'+(key==='hv'&&s.conn==='D'?((lead(i)===1)===first?'1':'7'):((lead(i)===1)===first?'S':'F'));
+  const closure=[],bushings=[],neutral=[];
+  if(s.conn==='D')for(let i=0;i<3;i++){const pair=[terminal(i,false),terminal(mod(i+s.route),true)];if(pair[0].endsWith('-1')||pair[0].endsWith('-S'))pair.reverse();closure.push(pair);}
+  if(s.conn==='Y')for(let i=0;i<3;i++)neutral.push(terminal(i,false));
+  for(let i=0;i<3;i++){
+   let end=terminal(s.map[i],true);
+   if(key==='hv'&&s.conn==='D'&&end.endsWith('-7')){const pair=closure.find(p=>p.includes(end));end=pair.find(x=>x!==end);}
+   bushings.push([side+'-BUSH-'+names[i],end]);
+  }
+  result[key]={closure,bushings,neutral,neutralBushing:s.conn==='Y'&&s.neutral?side+'-BUSH-'+names[3]:null};
+ }
+ return result;
+}
+function commonExport(raw){const out=structuredClone(raw);out.wiring=explicitWiring(out);return out;}
+function canonicalWiring(x){return Array.isArray(x)?x.map(canonicalWiring):x&&typeof x==='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,canonicalWiring(x[k])])):x;}
+function checkedWiring(raw){const expected=explicitWiring(raw);if(raw.wiring&&JSON.stringify(canonicalWiring(raw.wiring))!==JSON.stringify(canonicalWiring(expected)))throw Error('Explicit wiring disagrees with VectorLab configuration');return raw.wiring||expected;}
+
+const phases=['A','B','C'];
+const initial={format:'taplab-delta-1',side:'HV',connection:'D',bushingEnd:'F',closure:'forward',bushingAssignment:{A:'A',B:'B',C:'C'},windingDirection:'CCW',tapPosition:3};
+let deltaConfig=structuredClone(initial);
+let automaticPlan=null, importedRaw=null, importing=false;
+let previewAudit=[];
+const mod3=n=>(n+3)%3;
+function normalize(raw){
+ if(!raw||typeof raw!=='object')throw Error('Expected JSON object');
+ if(raw.format==='vectorlab-1'){
+  const h=raw.hv;
+  if(h?.conn!=='D')throw Error('HV must be Delta');
+  if(!Array.isArray(h.coils)||h.coils.length!==3||!h.coils.every(c=>[1,-1].includes(c.lead)&&[1,-1].includes(c.pol)&&c.lead*c.pol===h.coils[0].lead*h.coils[0].pol))throw Error('HV Delta requires a uniform Start or Finish reference');
+  if(![1,-1].includes(h.route)||!Array.isArray(h.map)||h.map.length!==3||!h.map.every(n=>Number.isInteger(n)&&n>=0&&n<3)||new Set(h.map).size!==3)throw Error('Invalid VectorLab route or bushing map');
+  if(![1,-1].includes(h.coils[0].dir)||!h.coils.every(c=>c.dir===h.coils[0].dir))throw Error('Mixed winding directions are not supported');
+  const w=checkedWiring(raw).hv;
+  const link=w.closure.find(p=>p[0]==='HV-A-7');
+  if(!link||w.bushings.some(p=>!p[1].endsWith('-1')))throw Error('Unsupported Delta terminal topology');
+  raw={...initial,bushingEnd:'S',closure:link[1]==='HV-B-1'?'forward':'reverse',bushingAssignment:Object.fromEntries(phases.map((b,i)=>[b,w.bushings[i][1].split('-')[1]])),windingDirection:h.coils[0].dir===-1?'CCW':'CW',tapPosition:raw.tapPosition??3};
+ }
+ if(raw.format!=='taplab-delta-1'||raw.side!=='HV'||raw.connection!=='D'||!['S','F'].includes(raw.bushingEnd))throw Error('Expected taplab-delta-1, HV Delta, Start or Finish bushings');
+ if(!['forward','reverse'].includes(raw.closure)||!['CW','CCW'].includes(raw.windingDirection)||!Number.isInteger(raw.tapPosition)||raw.tapPosition<1||raw.tapPosition>5)throw Error('Invalid closure, direction or tap position');
+ const m=raw.bushingAssignment;
+ if(!m||Object.keys(m).length!==3||!phases.every(b=>phases.includes(m[b]))||new Set(phases.map(b=>m[b])).size!==3)throw Error('Assign A/B/C bushings to three distinct winding limbs');
+ return {format:raw.format,side:'HV',connection:'D',bushingEnd:raw.bushingEnd,closure:raw.closure,bushingAssignment:Object.fromEntries(phases.map(b=>[b,m[b]])),windingDirection:raw.windingDirection,tapPosition:raw.tapPosition};
+}
+function links(c){return phases.map((a,i)=>[a,phases[mod3(i+(c.closure==='forward'?1:-1))]])}
+function closureText(c){return links(c).map(([a,b])=>`${a}.7→${b}.1`).join(' · ')}
+
+const DELTA_ORDER=[4,5,3,6,2,7];
+function hvExitOrder(){return state.tapType==='star'?['S',1,2,3,4,5]:state.tapType==='none'&&importedRaw?.hv?.conn==='Y'?['S','F']:[1,...DELTA_ORDER];}
+const DELTA_PAIRS=[[7,2],[2,6],[6,3],[3,5],[5,4]];
+function renderDeltaCard(){const card=$('#deltaCard');card.hidden=state.tapType!=='delta';card.style.display=card.hidden?'none':'grid';if(card.hidden)return;const pair=DELTA_PAIRS[state.tapPosition-1],xs=[18,65,112,150,170,217,302];const svg=$('#deltaSchematic');svg.innerHTML=`<g fill="none" stroke="#203346" stroke-width="2"><path d="M18 55V90H150V59 M170 55V90H302V59 M65 55V90 M112 55V90 M217 55V90"/><path d="M${xs[pair[0]-1]} 55 Q${(xs[pair[0]-1]+xs[pair[1]-1])/2} 1 ${xs[pair[1]-1]} 55" stroke="#216baa" stroke-width="2.5"/></g>${xs.map((x,i)=>`<circle cx="${x}" cy="55" r="4" fill="white" stroke="#203346"/><text x="${x}" y="69" text-anchor="middle" font-size="11" fill="#203346">${i+1}</text>`).join('')}<text x="160" y="107" text-anchor="middle" font-size="10" fill="#216baa" font-weight="bold">CUT</text><text x="160" y="14" text-anchor="middle" font-size="11" fill="#216baa" font-weight="bold">${state.tapPosition}: ${pair.join(' ↔ ')}</text>`;const steps=$('#deltaSteps');steps.replaceChildren();DELTA_PAIRS.forEach((p,i)=>{const b=document.createElement('button');b.textContent=(i+1)+': '+p.join('–');b.style.fontSize='10px';b.setAttribute('aria-pressed',String(i+1===state.tapPosition));b.onclick=()=>{state.tapPosition=i+1;syncTapControls()};steps.append(b)});deltaConfig.tapPosition=state.tapPosition;}
+function validateVector(raw){
+ for(const side of ['hv','lv']){const q=raw[side];if(!q||!['Y','D'].includes(q.conn)||typeof q.neutral!=='boolean'||(q.conn==='D'&&q.neutral)||![1,-1].includes(q.route)||!Array.isArray(q.map)||q.map.length!==3||new Set(q.map).size!==3||!q.map.every(i=>[0,1,2].includes(i))||!Array.isArray(q.coils)||q.coils.length!==3||!q.coils.every(c=>['lead','pol','dir'].every(k=>[1,-1].includes(c[k]))))throw Error('Invalid '+side+' configuration');}
+ const position=raw.tapPosition??3;if(!Number.isInteger(position)||position<1||position>5)throw Error('Invalid tap position');
+ const w=checkedWiring(raw);if(raw.hv.conn==='Y'&&(!w.hv.neutral.every(id=>id.endsWith('-F'))||!w.hv.bushings.every(([,id])=>id.endsWith('-S'))))throw Error('Factory HV Star rule: phase bushings on S; neutral on F.');return {w,position,type:raw.hv.conn==='D'?'delta':'star'};
+}
+// Physical junction realization: preserve the electrical net, not the old cable endpoints.
+function buildVectorPlan(raw,info,names){
+ const {w,type}=info,regular=[],extra=[],neutral=[],hvNeutral=[];
+ const ep=id=>id.split('-').slice(1).join(':');
+ if(type==='delta')for(const ph of phases)for(const n of DELTA_ORDER)regular.push([ph+':'+n,ph+'-'+n]);
+ if(type==='star')for(const ph of phases){for(let n=1;n<=5;n++)regular.push([ph+':'+n,ph+'-'+n]);hvNeutral.push(ph+'-OUT');}
+ if(type==='none')w.hv.neutral.forEach(id=>hvNeutral.push(ep(id)));
+ w.hv.closure.forEach(([a,b])=>extra.push({a:ep(a),b:ep(b),kind:'closure'}));
+ w.hv.bushings.forEach((pair,i)=>extra.push({a:ep(pair[1]),b:'B:'+names.HV[i],kind:'HV bushing'}));
+ w.lv.bushings.forEach((pair,i)=>regular.push(['LV:'+ep(pair[1]),'B:'+names.LV[i]]));
+ w.lv.closure.forEach(([a,b])=>extra.push({a:'LV:'+ep(a),b:'LV:'+ep(b),kind:'LV closure'}));
+ w.lv.neutral.forEach(id=>neutral.push('LV:'+ep(id)));
+ return {regular,extra,neutral,neutralBushing:w.lv.neutralBushing?'B:'+names.LV[3]:null,hvNeutral,hvNeutralBushing:w.hv.neutralBushing?'B:'+names.HV[3]:null,type};
+}
+function buildAutomaticPlan(raw,c,names){
+ const regular=[],extra=[],neutral=[];
+ for(const ph of phases)DELTA_ORDER.forEach((terminal,i)=>regular.push([ph+':'+terminal,ph+'-'+terminal]));
+ const explicit=raw.format==='vectorlab-1'?checkedWiring(raw):null;
+ const endpoint=id=>id.split('-').slice(1).join(':');
+ if(explicit){for(const [a,b] of explicit.hv.closure)extra.push({a:endpoint(a),b:endpoint(b),kind:'closure'});}
+ else for(const [f,t] of links(c))extra.push({a:f+':7',b:t+':1',kind:'closure'});
+ // Always attach the physical HV bushing cable at terminal 1. For a Finish
+ // reference, use the Start terminal of the same electrical Delta junction.
+ const finishToStart=Object.fromEntries(links(c));
+ if(explicit){explicit.hv.bushings.forEach((pair,i)=>extra.push({a:endpoint(pair[1]),b:'B:'+names.HV[i],kind:'HV bushing'}));}
+ else phases.forEach((b,i)=>{const limb=c.bushingAssignment[b];const start=c.bushingEnd==='S'?limb:finishToStart[limb];extra.push({a:start+':1',b:'B:'+names.HV[i],kind:'HV bushing'});});
+ if(raw.format==='vectorlab-1'){
+  const l=raw.lv;
+  if(!l||!['Y','D'].includes(l.conn)||!Array.isArray(l.coils)||l.coils.length!==3||!l.coils.every(q=>[1,-1].includes(q.lead)&&q.lead===l.coils[0].lead)||!Array.isArray(l.map)||l.map.length!==3||new Set(l.map).size!==3||!l.map.every(n=>Number.isInteger(n)&&n>=0&&n<3)||![1,-1].includes(l.route))throw Error('Unsupported LV topology or mixed terminal references');
+  const w=explicit.lv;
+  const lvEndpoint=id=>'LV:'+endpoint(id);
+  w.bushings.forEach((pair,i)=>regular.push([lvEndpoint(pair[1]),'B:'+names.LV[i]]));
+  w.closure.forEach(([a,b])=>extra.push({a:lvEndpoint(a),b:lvEndpoint(b),kind:'LV closure'}));
+  w.neutral.forEach(id=>neutral.push(lvEndpoint(id)));
+  if(l.conn==='Y'&&l.neutral&&names.LV.length!==4)throw Error('LV neutral requires a fourth bushing');
+  if(l.conn==='D'&&l.neutral)throw Error('Delta LV cannot have a neutral');
+ }
+ return {regular,extra,neutral,neutralBushing:neutral.length&&raw.lv?.neutral?'B:'+names.LV[3]:null};
+}
+function autoPoint(id,kind='auto'){
+ // Winding B:1/B:7 and bushing B:<name> use overlapping legacy prefixes.
+ // Resolve according to the endpoint's role, never just its prefix.
+ if(kind==='winding')return sourcePoint(id);
+ if(kind==='bushing'){const p=bushingParts.get(id.slice(2));return p?V(p.internalPosition).add(V([0,state.bushingLift,0])):null;}
+ if(pinPositions.has(id))return V(pinPositions.get(id)).add(V([0,state.bushingLift,0]));
+ const source=sourcePoint(id);if(source)return source;
+ if(id.startsWith('B:'))return autoPoint(id,'bushing');return null;
+}
+// Model-only diagnostic; distinguishes intended topology from routed result.
+function diagnosePlan(plan,jobs,root,audit,tapAssemblies,context){const errors=[],warnings=[];const expectedType=plan.type||'delta';if(tapAssemblies.length!==(expectedType==='none'?0:1)||tapAssemblies.some(t=>t!==expectedType))errors.push('Incorrect tap changer count/type');
+ for(const j of jobs)if(!j.a||!j.b)errors.push('Missing terminal '+j.from+' → '+j.to);
+ const expectedPins=expectedType==='star'?15:expectedType==='delta'?18:0;if(jobs.filter(j=>j.kind==='pin').length!==expectedPins)errors.push('Incorrect regulating lead count');
+ const counts=new Map();for(const j of jobs)if(!j.rail)for(const k of [j.ka,j.kb])counts.set(k,(counts.get(k)||0)+1);
+ for(const j of plan.lvJunctions||[]){const k='J:'+j.id,arms=jobs.filter(e=>e.ka===k||e.kb===k);if(arms.length!==3||arms.filter(e=>e.kind==='LV delta branch').length!==2||arms.filter(e=>e.kind==='LV delta riser').length!==1)errors.push('Invalid AG junction '+j.id);if(counts.get('BU:'+j.bushing)!==1)errors.push('AG bushing capacity '+j.bushing);if(j.members.some(m=>counts.get('W:'+m)!==1))errors.push('AG lead capacity '+j.id);}
+ for(const [k,n] of counts){if(k.startsWith('W:')&&n!==1)errors.push('Winding lead capacity '+k);if(k.startsWith('BU:')&&n>(plan.lvBushings.includes(k.slice(3))?1:2))errors.push('Bushing capacity '+k);}
+ if(expectedType==='star'){const phase=jobs.filter(j=>j.kind==='HV bushing'),neutral=jobs.filter(j=>j.kind==='HV neutral');if(phase.length!==3||phase.some(j=>!j.from.endsWith(':S')||!j.ka.startsWith('W:')))errors.push('HV Star phase must connect to Start');if(neutral.some(j=>phase.some(p=>root(p.ka)===root(j.ka))))errors.push('HV phase/neutral short in external connection graph');if(neutral.filter(j=>j.from.endsWith('-OUT')).length!==3)errors.push('HV Star must use three selector outputs');}
+ if(context.raw?.format==='vectorlab-1'){
+  const raw=context.raw,w=explicitWiring(raw),ep=id=>id.split('-').slice(1).join(':');
+  const names=raw.bushings||{HV:['A','B','C',...(raw.hv.neutral?['N']:[])],LV:['a','b','c',...(raw.lv.neutral?['n']:[])]};
+  for(const side of ['hv','lv']){const lv=side==='lv',prefix=lv?'W:LV:':'W:',spec=w[side],roots=[];for(let i=0;i<3;i++){const b='BU:B:'+names[side.toUpperCase()][i],ref=prefix+ep(spec.bushings[i][1]);if(root(b)!==root(ref))errors.push(side+' phase bushing net mismatch '+names[side.toUpperCase()][i]);roots.push(root(b));}
+   if(new Set(roots).size!==3)errors.push(side+' phase bushings externally shorted');
+   for(const [a,b] of spec.closure)if(root(prefix+ep(a))!==root(prefix+ep(b)))errors.push(side+' Delta closure mismatch '+a+' / '+b);
+   if(spec.neutral.length){const neutral=lv?spec.neutral.map(id=>prefix+ep(id)):['A','B','C'].map(ph=>'P:'+ph+'-OUT');const nr=root(neutral[0]);if(neutral.some(k=>root(k)!==nr)||roots.includes(nr))errors.push(side+' neutral not isolated');if(raw[side].neutral&&root('BU:B:'+names[side.toUpperCase()][3])!==nr)errors.push(side+' neutral bushing mismatch');}
+  }
+  for(const j of jobs.filter(j=>j.kind==='pin'))if(j.to!==j.from.replace(':','-'))errors.push('Regulating lead connected to incorrect pin '+j.from);
+ }
+ const missing=audit.filter(a=>a.status!=='preview drawn');if(missing.length)warnings.push(missing.length+' planned physical paths not drawn');
+ return {errors,warnings,planned:jobs.length,drawn:audit.length-missing.length,obstacleEnvelopes:context.obstacles?.length||0,terminalCounts:Object.fromEntries(counts),tapAssemblies,lvJunctions:plan.lvJunctions||[],scope:'External connection graph and conservative model envelopes; not vector-group or dielectric certification.'};}
+
+// Pure physical connectivity rules; no Three.js dependency.
+function terminalLimit(role,side){return role==='junction'||role==='rail'?Infinity:role==='winding'||side==='LV'?1:2;}
+function enforceTerminalCapacity(plan){
+ const counts=new Map(),lvBush=new Set(plan.lvBushings||[]);
+ const add=(role,id,side)=>{if(!id)return;side=side||(id.startsWith('LV:')||lvBush.has(id)?'LV':'HV');const key=role+':'+id,n=(counts.get(key)||0)+1;counts.set(key,n);if(n>terminalLimit(role,side))throw Error('Cable capacity exceeded at '+key);};
+ for(const [a,b] of plan.regular){const side=a.startsWith('LV:')?'LV':'HV';add('winding',a,side);add(b.startsWith('B:')?'bushing':'pin',b,side);}
+ for(const e of plan.extra){const side=e.kind.startsWith('LV')?'LV':'HV';add(e.sourceRole||'winding',e.a,side);add(e.targetRole||'bushing',e.b,side);}
+ for(const j of plan.lvJunctions||[]){for(const a of j.members)add('winding',a,'LV');add('bushing',j.bushing,'LV');add('junction',j.id,'LV');add('junction',j.id,'LV');add('junction',j.id,'LV');}
+ for(const id of plan.neutral||[])add('winding',id,'LV');
+ for(const id of plan.hvNeutral||[])add(plan.type==='star'?'pin':'winding',id,'HV');
+ add('bushing',plan.neutralBushing,'LV');add('bushing',plan.hvNeutralBushing,'HV');
+ return Object.fromEntries(counts);
+}
+function physicalPlan(plan){
+ plan.lvJunctions=[];
+ plan.lvBushings=[...new Set([...plan.regular.filter(([a])=>a.startsWith('LV:')).map(([,b])=>b),...(plan.neutralBushing?[plan.neutralBushing]:[])])];
+ for(const lv of [false,true]){
+  const closures=plan.extra.filter(e=>e.kind===(lv?'LV closure':'closure'));
+  for(const e of closures){const ends=[e.a,e.b];
+   const refs=lv?plan.regular.filter(([a,b])=>ends.includes(a)&&b.startsWith('B:')):plan.extra.filter(x=>x.kind==='HV bushing'&&ends.includes(x.a)).map(x=>[x.a,x.b]);
+   if(refs.length!==1)throw Error('Delta junction must have exactly one phase bushing: '+ends.join(' / '));
+   const [ref,b]=refs[0];
+   if(lv){plan.regular=plan.regular.filter(([a,d])=>a!==ref||d!==b);plan.lvJunctions.push({id:'J:LV:'+b.slice(2),members:[...ends],bushing:b});}
+   else{plan.extra=plan.extra.filter(x=>!(x.kind==='HV bushing'&&x.a===ref&&x.b===b));for(const a of ends){const pin=a.endsWith(':7');plan.extra.push({a:pin?a.replace(':','-'):a,b,kind:'HV bushing',sourceRole:pin?'pin':'winding',targetRole:'bushing'});}}
+   plan.extra=plan.extra.filter(x=>x!==e);
+  }
+ }
+ plan.capacity=enforceTerminalCapacity(plan);return plan;
+}
+
+// Model-unit envelopes derived from the same dimensions used by the scene.
+// Conservative boxes/segments, not a certified insulation clearance calculation.
+function buildMechanicalObstacles({state,leadParts,lvLeadParts,pinPositions,bushingParts,windingWorld,coords}){
+ const obstacles=[],lift=state.bushingLift,box=(id,c,size,terminal=null)=>obstacles.push({id,min:c.map((v,i)=>v-size[i]/2),max:c.map((v,i)=>v+size[i]/2),terminal}),segment=(id,a,b,r,terminal)=>obstacles.push({id,a,b,r,terminal});
+ for(const [id,p] of leadParts){const a=p.points.at(-1),end=windingWorld([a[0],a[1]+.12,a[2]]);segment('HV free lead '+id,[end[0],3.90,end[2]],end,.074,'W:'+id);}
+ for(const [id,p] of lvLeadParts){const e=windingWorld(p.output);box('LV free lead '+id,[e[0],(3.91+e[1])/2,e[2]],[.28*1.025,e[1]-3.91,.09*1.025],'W:LV:'+id);}
+ for(const [id,p] of pinPositions){const a=[p[0],p[1]+lift,p[2]],isOut=id.endsWith('-OUT');segment('selector pin '+id,a,[a[0],a[1],a[2]-(isOut?.22:-.56)],isOut?.065:Math.min(.066,state.spacing*1.025*.26),'P:'+id);}
+ for(const [id,p] of bushingParts){const a=p.internalPosition.map((v,i)=>v+(i===1?lift:0));segment('bushing stud '+id,a,[a[0],a[1]+.34,a[2]],p.side==='LV'?.14:.075,'BU:B:'+id);}
+ // Pressboard, full physical support even when hidden in the UI.
+ box('rear pressboard',[0,3.98,-.40*1.025],[7.15*1.025,1.02,.18*1.025]);
+ if(state.tapType!=='none'){
+  box('selector support',[0,5.56+lift,.12],[6.86,.15,.32]);
+  for(const ph of ['A','B','C']){const x=(coords[ph]-state.spacing/2)*1.025;box('selector body '+ph,[x,5.55+lift,.12],[2.08,.18,.76]);
+   if(state.tapType==='star')box('selector output rail '+ph,[x,5.79+lift,.28],[state.spacing*1.025*((state.pinCounts?.star||5)-1)+.18,.08,.13]);
+  }
+ }
+ return obstacles;
+}
+// Slab test for segment vs expanded AABB (conservative around corners).
+function segmentBoxHit(a,b,min,max,r){let lo=0,hi=1;for(let i=0;i<3;i++){const d=b[i]-a[i],l=min[i]-r,h=max[i]+r;if(Math.abs(d)<1e-12){if(a[i]<l||a[i]>h)return false;}else{let t=(l-a[i])/d,u=(h-a[i])/d;if(t>u)[t,u]=[u,t];lo=Math.max(lo,t);hi=Math.min(hi,u);if(lo>hi)return false;}}return true;}
+
+// V56: broad copper faces lie in X/Y; depth (Z) is the thickness.
+// Preserve V55 copper cross-sectional area (.12*.075 = .18*.05).
+const LV_RAIL_HEIGHT=.18, LV_RAIL_THICKNESS=.05;
+const LV_JUNCTION_SIZE=[.25,.25,.085];
+const LV_RAIL_RADIUS=Math.hypot(LV_RAIL_HEIGHT/2,LV_RAIL_THICKNESS/2);
+const LV_FACE_BOLT_RADIUS=.025, LV_RAIL_BOLT_Z=.035, LV_JUNCTION_BOLT_Z=.045;
+// Enclose the face-mounted washer/head along +Z; all the copper dimensions
+// remain unchanged by the hardware. The rail bolt fits its radial envelope.
+function junctionObstacles(jobs){return jobs.filter(j=>j.kind==='LV delta riser'&&j.a).map(j=>{const c=j.a.toArray();return {id:j.from,min:c.map((v,i)=>v-LV_JUNCTION_SIZE[i]/2),max:c.map((v,i)=>v+(i===2?Math.max(LV_JUNCTION_SIZE[i]/2,LV_JUNCTION_BOLT_Z+.045):LV_JUNCTION_SIZE[i]/2)),terminal:j.ka};});}
+function segmentObstacleHit(a,b,o,r){return o.min?segmentBoxHit(a,b,o.min,o.max,r):routeDistance(a,b,o.a,o.b)<r+o.r-1e-8;}
+function segmentBoundsSeparated(a,b,c,d,gap){for(let i=0;i<3;i++)if(Math.min(a[i],b[i])>Math.max(c[i],d[i])+gap||Math.min(c[i],d[i])>Math.max(a[i],b[i])+gap)return true;return false;}
+
+// V59: approved winding-to-winding construction, evaluated in the X/Z top view.
+// Two adjacent closures stay direct. The outer closure goes around the phase row.
+// Bushing reference and permutation do not choose the winding closure route.
+function agDeltaFactoryPattern(junctions,{point,V,state}){
+ if(junctions.length!==3)return null;
+ const pairs=junctions.map(j=>{const s=j.members.find(m=>m.endsWith(':S')),f=j.members.find(m=>m.endsWith(':F'));return {j,s,f,S:s&&point(s,'winding'),F:f&&point(f,'winding'),B:point(j.bushing,'bushing')};});
+ if(pairs.some(p=>!p.S||!p.F||!p.B))return null;
+ const xs=pairs.map(p=>p.S.x).sort((a,b)=>a-b),rank=x=>xs.findIndex(v=>Math.abs(x-v)<.01);
+ if(new Set(xs).size!==3||pairs.some(p=>rank(p.F.x)<0))return null;
+ const spans=pairs.map(p=>Math.abs(rank(p.S.x)-rank(p.F.x)));
+ if(spans.filter(n=>n===1).length!==2||spans.filter(n=>n===2).length!==1)return null;
+ const outward=Math.sign(pairs.reduce((sum,p)=>sum+p.F.z-p.S.z,0));if(!outward)return null;
+ const edge=(outward>0?Math.max:Math.min)(...pairs.flatMap(p=>[p.S.z,p.F.z]));
+ const y=Math.max(...pairs.flatMap(p=>[p.S.y,p.F.y]))+.29;
+ const result=new Map();
+ for(let i=0;i<pairs.length;i++){
+  const {j,s,f,S,F,B}=pairs[i],isReturn=spans[i]===2;
+  const z=isReturn?edge+outward*.53:F.z,p=V([F.x,y,z]);
+  const sy=V([S.x,y,S.z]);
+  const outsideX=S.x+Math.sign(S.x-F.x)*.60;
+  const startPath=isReturn?[S,sy,V([outsideX,y,S.z]),V([outsideX,y,z]),p]:[S,sy,p];
+  const finishPath=[F,V([F.x,y,F.z]),p];
+  // The same junction is shared by two winding branches and one bushing takeoff.
+  result.set(j.id,{p,kind:isReturn?'perimeter-return':'adjacent-direct',paths:new Map([[s,startPath],[f,finishPath]])});
+ }
+ return result;
+}
+// Takeoff is distinct from the winding closure. Prefer a direct/inclined plate;
+// extra elevation or depth transitions are allowed only for the bushing takeoff.
+function agDeltaTakeoffCandidates(j,{V,state}){
+ const {a,b}=j;if(!a||!b)return [];const out=[];
+ const add=(...p)=>out.push(p);
+ add(a,b);
+ for(const dy of [.09,.14,.20,.26]){
+  if(b.y-a.y<=dy+.02)continue;
+  add(a,V([a.x,b.y-dy,a.z]),V([b.x,b.y-dy,b.z]),b);
+  add(a,V([a.x,b.y-dy,b.z]),V([b.x,b.y-dy,b.z]),b);
+  add(a,V([b.x,b.y-dy,a.z]),V([b.x,b.y-dy,b.z]),b);
+  add(a,V([a.x,a.y+dy,a.z]),V([b.x,b.y-.07,b.z]),b);
+ }
+ // Keep winding closures fixed. Only the three independent bushing takeoffs
+ // can move through the upper AG space to accommodate a bushing permutation.
+ for(const h of [.18,.25,.32,.39]){
+  const y=a.y+h;if(y>b.y-.045)continue;
+  for(const z of [a.z,b.z,.88,1.24,1.40,1.58,1.76,1.85]){
+   add(a,V([a.x,y,a.z]),V([a.x,y,z]),V([b.x,y,z]),V([b.x,y,b.z]),b);
+   add(a,V([a.x,y,a.z]),V([b.x,y,z]),V([b.x,y,b.z]),b);
+   add(a,V([a.x,y,z]),V([b.x,y,z]),b);
+   add(a,V([a.x,y,z]),V([b.x,b.y-.07,z]),b);
+   for(const dx of [-.32,.32])add(a,V([a.x+dx,y,a.z]),V([a.x+dx,y,z]),V([b.x,y,z]),b);
+  }
+ }
+ return out;
+}
+
+// Convert physical connection graph to role-aware jobs. Junctions are not bushing terminals.
+function buildRoutingJobs(plan,{state,activeWires,autoPoint,V,lvConnection}){
+ const jobs=[],parent=new Map();
+ const root=x=>{if(!parent.has(x))parent.set(x,x);while(parent.get(x)!==x)x=parent.get(x);return x;};
+ const union=(a,b)=>parent.set(root(a),root(b));
+ const key=(id,role)=>({winding:'W:',bushing:'BU:',pin:'P:',junction:'J:'}[role]||'J:')+id;
+ const point=(id,role)=>autoPoint(id,role==='pin'?'auto':role);
+ function job(a,b,kind,from,to,ka,kb,preferred=null,rail=false,assembly=null){const j={a,b,kind,from,to,ka,kb,preferred,rail,assembly};jobs.push(j);union(ka,kb);return j;}
+ for(const [a,b] of plan.regular){if(activeWires().get(a)!==b)continue;const lv=a.startsWith('LV:'),role=lv?'bushing':'pin';job(point(a,'winding'),point(b,role),lv?'LV bushing':'pin',a,b,key(a,'winding'),key(b,role));}
+ for(const e of plan.extra){const sr=e.sourceRole||'winding',tr=e.targetRole||'bushing';job(point(e.a,sr),point(e.b,tr),e.kind,e.a,e.b,key(e.a,sr),key(e.b,tr),null,false,e.kind==='HV bushing'&&state.tapType==='delta'?'HV delta:'+e.b:null);}
+ function neutral(ids,bid,lv){if(!ids?.length)return;const kind=lv?'LV neutral':'HV neutral',out=!lv&&state.tapType==='star',role=out?'pin':'winding',ps=ids.map(id=>point(id,role)),b=bid?point(bid,'bushing'):null;
+  const node='AUTO:'+kind, k=key(node,'junction');if(!ps.every(Boolean)){for(let i=0;i<ids.length;i++)job(ps[i],null,kind,ids[i],node,key(ids[i],role),k,null,false,node);return;}
+  const y=lv?5.19:out?5.72+state.bushingLift:Math.max(...ps.map(p=>p.y))+.25,z=lv?ps[0].z:out?.80:-1.62;
+  const xs=[...new Set(ps.map(p=>p.x).concat(b?[b.x]:[]))].sort((a,b)=>a-b);
+  // Each branch has an explicit attachment point on the continuous rail.
+  for(let i=1;i<xs.length;i++){const l=V([xs[i-1],y,z]),r=V([xs[i],y,z]);job(l,r,kind,node+'@'+(i-1),node+'@'+i,k,k,[l,r],true,node);}
+  ps.forEach((p,i)=>{const e=V([p.x,y,z]);job(p,e,kind,ids[i],node,key(ids[i],role),k,[p,V([p.x,y,p.z]),e],false,node);});
+  if(bid){const a=b?V([b.x,y,z]):null;const j=job(a,b,kind,node,bid,k,key(bid,'bushing'),b?[a,V([b.x,y,b.z]),b]:null,false,node);
+   // Prefer an inclined flat strap from the vertical AG neutral face, ending
+   // with a short vertical stud landing. Keep the V55 orthogonal fallback.
+   if(lv&&b&&b.y-y>.24)j.faceCandidate=[a,V([b.x,b.y-.10,b.z]),b];
+  }
+ }
+ neutral(plan.hvNeutral,plan.hvNeutralBushing,false);neutral(plan.neutral,plan.neutralBushing,true);
+ const factory=agDeltaFactoryPattern(plan.lvJunctions||[],{point,V,state});
+ for(const j of plan.lvJunctions||[]){const b=point(j.bushing,'bushing'),k=key(j.id,'junction');
+  // Actual merger below the stud, not an expanded terminal shoe. The riser is one strip.
+  const pattern=factory?.get(j.id),p=pattern?.p||(b?V([b.x,5.41+state.bushingLift*.45,b.z]):null);
+  const riser=job(p,b,'LV delta riser',j.id,j.bushing,k,key(j.bushing,'bushing'),pattern?null:p&&b?[p,b]:null,false,j.id);
+  if(pattern)riser.factoryPattern=pattern.kind;
+  for(const a of j.members){const branch=job(point(a,'winding'),p,'LV delta branch',a,j.id,key(a,'winding'),k,pattern?.paths.get(a)||null,false,j.id);if(pattern)branch.factoryPattern=pattern.kind;}
+ }
+ return {jobs,root};
+}
+
+function routeDistance(p,q,r,s){
+ const ux=q[0]-p[0],uy=q[1]-p[1],uz=q[2]-p[2],vx=s[0]-r[0],vy=s[1]-r[1],vz=s[2]-r[2],wx=p[0]-r[0],wy=p[1]-r[1],wz=p[2]-r[2];
+ const a=ux*ux+uy*uy+uz*uz,b=ux*vx+uy*vy+uz*vz,c=vx*vx+vy*vy+vz*vz,d=ux*wx+uy*wy+uz*wz,e=vx*wx+vy*wy+vz*wz,D=a*c-b*b;
+ if(a<1e-12)return pointSegmentDistance(p,r,s);if(c<1e-12)return pointSegmentDistance(r,p,q);
+ let t=D>1e-12?Math.max(0,Math.min(1,(b*e-c*d)/D)):0,k=c>0?(b*t+e)/c:0;
+ if(k<0){k=0;t=a?Math.max(0,Math.min(1,-d/a)):0;}else if(k>1){k=1;t=a?Math.max(0,Math.min(1,(b-d)/a)):0;}
+ return Math.sqrt((wx+t*ux-k*vx)**2+(wy+t*uy-k*vy)**2+(wz+t*uz-k*vz)**2);
+}
+// The old point-as-segment calculation missed interior projections when c=0.
+// Use exact point-to-segment distance for the new Delta pads and cable endpoints.
+function pointSegmentDistance(p,a,b){
+ const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],wx=p[0]-a[0],wy=p[1]-a[1],wz=p[2]-a[2],n=ux*ux+uy*uy+uz*uz;
+ const t=n>1e-12?Math.max(0,Math.min(1,(wx*ux+wy*uy+wz*uz)/n)):0;
+ return Math.hypot(wx-t*ux,wy-t*uy,wz-t*uz);
+}
+const distance3=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+// Only the immediate neighbourhood of a declared common terminal may touch.
+function trimAtContacts(a,b,contacts,r){let l=a,h=b;for(const c of contacts){const n=distance3(l,h);if(n<1e-10)return null;const dl=distance3(l,c),dh=distance3(h,c);if(dl<1e-7&&dh<r)return null;if(dh<1e-7&&dl<r)return null;if(dl<1e-7)l=l.map((v,i)=>v+(h[i]-v)*Math.min(1,r/n));else if(dh<1e-7)h=h.map((v,i)=>v+(l[i]-v)*Math.min(1,r/n));}return distance3(l,h)>1e-9?[l,h]:null;}
+function commonContacts(j,f){const result=[];if(!f.job)return result;for(const [p,k] of [[j.a,j.ka],[j.b,j.kb]])for(const [q,l] of [[f.job.a,f.job.ka],[f.job.b,f.job.kb]])if(p&&q&&k===l&&p.distanceTo(q)<1e-7)result.push(p.toArray());return result;}
+function createPreviewCollisionChecker(jobs,root,state,obstacles=[],coverWidth=7.18,requestedGap=.015){
+ const accepted=[],endpoints=jobs.flatMap(j=>[[j.a,j.ka],[j.b,j.kb]]).filter(([p])=>p);
+ const gap=Math.max(.015,Number(requestedGap)||0),radius=j=>j.rail?(j.kind.startsWith('LV')?LV_RAIL_RADIUS:.067):j.kind.startsWith('LV')?.094:.041;
+ function compatible(j,pts,f){const rr=radius(j),lim=rr+f.r+gap,contacts=commonContacts(j,f),r=Math.max(.18,lim*1.35);
+  // Approved winding closures must not cross even in top-view projection.
+  // Bushing takeoffs are distinct assemblies in the vertical dimension.
+  if(j.factoryPattern&&f.job?.factoryPattern&&j.kind==='LV delta branch'&&f.job.kind==='LV delta branch'&&j.assembly!==f.job.assembly){
+   for(let i=1;i<pts.length;i++)for(let k=1;k<f.pts.length;k++)if(routeDistance(...[pts[i-1],pts[i],f.pts[k-1],f.pts[k]].map(p=>[p[0],0,p[2]]))<lim-1e-8)return false;
+  }
+
+  for(let i=1;i<pts.length;i++)for(let k=1;k<f.pts.length;k++){
+   if(segmentBoundsSeparated(pts[i-1],pts[i],f.pts[k-1],f.pts[k],lim))continue;const a=contacts.length?trimAtContacts(pts[i-1],pts[i],contacts,r):[pts[i-1],pts[i]],b=contacts.length?trimAtContacts(f.pts[k-1],f.pts[k],contacts,r):[f.pts[k-1],f.pts[k]];if(a&&b&&routeDistance(...a,...b)<lim-1e-8)return false;
+  }return true;
+ }
+ function valid(j,pts){const rr=radius(j);for(const p of pts){if(p[1]-rr<4.15||p[1]+rr>6.0+state.bushingLift||Math.abs(p[0])+rr>coverWidth/2||Math.abs(p[2])+rr>1.98)return false;}
+  for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];
+   for(const [p,k] of endpoints){if(k===j.ka||k===j.kb)continue;const q=p.toArray();if(pointSegmentDistance(q,a,b)<rr+.055+gap)return false;}
+   for(const o of obstacles){if(o.terminal===j.ka||o.terminal===j.kb){ // own lead/pin/stud: permit intended connection, not arbitrary passage through its body.
+     const p=o.terminal===j.ka?j.a:j.b,q=p?.toArray();if(q&&(distance3(a,q)<1e-7||distance3(b,q)<1e-7)){const other=distance3(a,q)<1e-7?b:a;if(o.terminal.startsWith('W:')&&other[1]<q[1]-1e-7)return false;if(o.terminal.startsWith('BU:')&&other[1]>q[1]+1e-7)return false;if(o.terminal.startsWith('P:')&&(o.terminal.endsWith('-OUT')?other[2]<q[2]-1e-7:other[2]>q[2]+1e-7))return false;continue;}
+    }
+    if(segmentObstacleHit(a,b,o,rr+gap))return false;
+   }
+  }
+  // A reversal along the previous segment is an overlapping copper strip, not a bend.
+  for(let i=1;i<pts.length-1;i++)if(pointSegmentDistance(pts[i+1],pts[i-1],pts[i])<1e-7||pointSegmentDistance(pts[i-1],pts[i],pts[i+1])<1e-7)return false;
+  // Reject self-crossing nonadjacent segments (shared adjacent bend excluded).
+  for(let i=1;i<pts.length;i++)for(let k=i+2;k<pts.length;k++)if(routeDistance(pts[i-1],pts[i],pts[k-1],pts[k])<1e-7)return false;
+  for(const f of accepted)if(!compatible(j,pts,f))return false;return true;
+ }
+ return {valid,radius,accepted,compatible,gap};
+}
+
+function legacyCandidates(j,{V,state}){const {a,b,kind}=j,lv=kind.startsWith('LV'),pin=kind==='pin',closure=kind.includes('closure'),out=[];if(j.faceCandidate)out.push(j.faceCandidate);if(j.preferred)out.push(j.preferred);if(j.rail)return out;
+ if(pin)out.push([a,a.clone().add(V([0,.10,0])),b.clone().add(V([0,-.10,-.14])),b]);
+ out.push([a,b]);
+ const zs=lv?[1.48,1.72,1.90,.25,.08,.72,1.24]:[-1.40,-1.62,-1.86,-.85,-.60,-.12];
+ const ys=[5.28,5.48,5.68,5.87,5.08,4.88,4.68].map(y=>y+state.bushingLift);
+ for(const y of ys)for(const z of zs){out.push([a,V([a.x,y,a.z]),V([a.x,y,z]),V([b.x,y,z]),V([b.x,y,b.z]),b]);out.push([a,V([a.x,a.y+.08,z]),V([a.x,y,z]),V([b.x,y,z]),V([b.x,b.y-.08,z]),b]);}
+ return out;}
+
+// Factory-style AG: a straight face-on plate, short depth transitions and
+// horizontal rails are preferred to free-form three-dimensional doglegs.
+// These are candidates only: the same collision validator must accept them.
+function agPlateCandidates(j,{V,state}){
+ const {a,b}=j;if(!a||!b||j.rail||j.kind==='LV delta riser')return [];
+ const out=[],lift=state.bushingLift,dx=Math.abs(a.x-b.x),dy=b.y-a.y;
+ const add=(...p)=>{if(p.every((v,i)=>!i||v.toArray().filter((x,k)=>Math.abs(x-p[i-1].toArray()[k])>1e-6).length<=2))out.push(p);};
+ // A direct plate is appropriate only in an approximately common vertical face.
+ if(Math.abs(a.z-b.z)<.035)add(a,b);
+ // Short straight transition in depth, then a single inclined plate in X/Y.
+ // Winding exits remain upward; bushing entry remains from below.
+ for(const h of [.06,.12,.19,.25,.32]){
+  if(dy<h+.04)continue;
+  for(const z of [a.z,b.z,.80,1.40,1.58,1.76]){
+   const q=V([a.x,a.y+h,z]);
+   for(const end of [0,.10,.18,.24]){
+    if(dy-h-end<-.00001)continue;
+    const p=V([b.x,b.y-end,z]);
+    // Finish with a short depth transition only if required.
+    add(a,q,p,b);
+    if(end>=.10)add(a,q,p,V([b.x,b.y-.055,b.z]),b);
+   }
+  }
+ }
+ // Straight horizontal busbar span in a preferred parallel plane. Diagonal
+ // offsets are limited to the end pieces, not a long skewed 3D crossing.
+ for(const y of [5.10,5.16,5.22,5.28,5.34,5.40,5.48,5.56].map(v=>v+lift*.45)){
+  if(y<a.y+.025||y>b.y+.12)continue;
+  for(const z of [a.z,b.z,.80,.84,1.40,1.48,1.65,1.82]){
+   add(a,V([a.x,y,z]),V([b.x,y,z]),b);
+   for(const d of [.15,.28,.42])if(dx>d*2){const sign=Math.sign(b.x-a.x);add(a,V([a.x+sign*d,y,z]),V([b.x-sign*d,y,z]),b);}
+  }
+ }
+ return out;
+}
+// Score manufacturing effort as well as material length. Penalize turns,
+// long skewed segments, depth changes and tiny intermediate steps.
+function agRouteCost(pts){let length=0,depth=0,skew=0,turns=0,tiny=0,previous=null;
+ for(let i=1;i<pts.length;i++){const a=pts[i-1].toArray(),b=pts[i].toArray(),d=b.map((x,k)=>x-a[k]),n=Math.hypot(...d);if(n<1e-8)continue;length+=n;depth+=Math.abs(d[2]);if(Math.abs(d[2])>.025&&Math.abs(d[0])>.025)skew+=Math.abs(d[0]);if(i>1&&i<pts.length-1&&n<.12)tiny+=.12-n;const u=d.map(x=>x/n);if(previous){const dot=u.reduce((s,x,k)=>s+x*previous[k],0);if(dot<.999)turns+=1;}previous=u;}
+ return length+.42*turns+.30*depth+.8*skew+2*tiny;
+}
+
+// AG Delta: explicit three-way junctions. One riser only at each bushing.
+function LVDeltaRouter(j,{V,state}){
+ const {a,b}=j,out=[];if(!a||!b)return out;if(j.preferred)return [j.preferred];if(j.kind==='LV delta riser'&&j.factoryPattern)return agDeltaTakeoffCandidates(j,{V,state});
+ out.push(...agPlateCandidates(j,{V,state}));
+ const lanes=[1.48,1.72,1.87,.82,1.05,.58],levels=[5.15,5.20,5.25,5.28,5.31,5.33,5.49,5.69,5.87,5.12].map(y=>y+state.bushingLift*.45);
+ // Paths terminate on horizontal axes, leaving vertical direction free for the riser.
+ for(const y of levels){if(y<a.y+.04)continue;for(const z of lanes){
+  out.push([a,V([a.x,y,a.z]),V([a.x,y,z]),V([b.x,y,z]),V([b.x,b.y,z]),b]);
+  out.push([a,V([a.x,a.y+.06,a.z]),V([a.x,a.y+.06,z]),V([a.x,y,z]),V([b.x,y,z]),V([b.x,b.y,z]),b]);
+  for(const dx of [-.38,.38,-.72,.72]){const x=b.x+dx;out.push([a,V([a.x,y,a.z]),V([a.x,y,z]),V([x,y,z]),V([x,b.y,z]),V([x,b.y,b.z]),b]);}
+ }}
+ out.push([a,V([a.x,b.y,a.z]),V([a.x,b.y,b.z]),b],[a,V([a.x,b.y,a.z]),V([b.x,b.y,a.z]),b]);
+ return out;
+}
+function solveConductorBatch(jobs,context,checker,root,router){
+ const {valid,radius,accepted,compatible}=checker,base=accepted.length,sorted=jobs.slice().sort((a,b)=>a.from.localeCompare(b.from));
+ const lists=sorted.map(j=>{if(!j.a||!j.b)return [];const seen=new Set(),out=[];
+  for(const cand of router(j,context)){const pts=cleanRoute(cand),arr=pts.map(p=>p.toArray()),key=JSON.stringify(arr.map(p=>p.map(x=>Math.round(x*10000))));if(seen.has(key))continue;seen.add(key);if(arr.length<2||!valid(j,arr))continue;const len=pts.slice(1).reduce((s,p,i)=>s+p.distanceTo(pts[i]),0);out.push({pts,arr,score:j.kind.startsWith('LV')?agRouteCost(pts):len+.20*(pts.length-2)});}
+  return out.sort((a,b)=>a.score-b.score);
+ });
+ // Precompute pairwise compatibility lazily; propagate every assigned choice.
+ const cache=new Map(),current=new Map();let best=new Map(),visits=0;
+ function ok(i,a,k,b){const id=i<k?`${i}:${a}:${k}:${b}`:`${k}:${b}:${i}:${a}`;if(!cache.has(id))cache.set(id,compatible(sorted[i],lists[i][a].arr,{pts:lists[k][b].arr,r:radius(sorted[k]),job:sorted[k]}));return cache.get(id);}
+ function dfs(domains){if(current.size>best.size)best=new Map(current);if(!domains.size)return true;if(++visits>500)return false;
+  let choice=-1,opts=null;for(const [i,d] of domains){if(!d.length)return false;if(opts===null||d.length<opts.length){choice=i;opts=d;}}
+  for(const a of opts){const next=new Map();let feasible=true;for(const [i,d] of domains)if(i!==choice){const kept=d.filter(b=>ok(choice,a,i,b));if(!kept.length){feasible=false;break;}next.set(i,kept);}if(!feasible)continue;
+   current.set(sorted[choice],lists[choice][a]);const done=dfs(next);current.delete(sorted[choice]);if(done)return true;if(visits>500)break;
+  }return false;}
+ dfs(new Map(lists.map((list,i)=>[i,list.map((_,k)=>k)])));accepted.length=base;return best;
+}
+
+function solveLVDeltaBatch(jobs,context,checker,root){return solveConductorBatch(jobs,context,checker,root,LVDeltaRouter);}
+
+// AG Star phase exits are separate conductors. Keep them above or beside the neutral rail.
+// Orthogonal construction, with a vertical final landing on each bushing.
+function LVStarRouter(j,{V,state}){
+ const {a,b}=j;if(!a||!b)return [];if(j.kind!=='LV bushing')return legacyCandidates(j,{V,state});
+ const result=agPlateCandidates(j,{V,state}),lift=state.bushingLift,ys=[5.18,5.26,5.33,5.43,5.51,5.59].map(y=>y+lift*.5),lanes=[.78,.83,.90,1.38,1.54,1.72,1.85,.50];
+ for(const y of ys){if(y<a.y+.04||y>b.y-.05)continue;for(const z of lanes){
+  result.push([a,V([a.x,y,a.z]),V([a.x,y,z]),V([b.x,y,z]),V([b.x,y,b.z]),b]);
+  for(const exitY of [5.12,5.18,5.24]){if(exitY>=y-.025)continue;result.push([a,V([a.x,exitY,a.z]),V([a.x,exitY,z]),V([a.x,y,z]),V([b.x,y,z]),V([b.x,y,b.z]),b]);}
+  // Change elevation at the far end, keeping the long horizontal phase run clear of the neutral rail.
+  for(const landingY of [5.43,5.52,5.61].map(v=>v+lift*.5)){if(landingY>b.y-.05||Math.abs(landingY-y)<.03)continue;result.push([a,V([a.x,y,a.z]),V([a.x,y,z]),V([b.x,y,z]),V([b.x,landingY,z]),V([b.x,landingY,b.z]),b]);}
+ }}
+ // For S-phase / F-neutral arrangements cross the neutral rail only after
+ // rising in the narrow rear corridor. Then use the independent front corridor.
+ for(const exitY of [5.12,5.18,5.25])for(const rear of [.76,.81,.86])for(const y of [5.40,5.43,5.47,5.52].map(v=>v+lift*.5))for(const front of [1.40,1.55,1.72,1.85]){
+  if(y>b.y-.05||exitY>=y-.025)continue;
+  result.push([a,V([a.x,exitY,a.z]),V([a.x,exitY,rear]),V([a.x,y,rear]),V([a.x,y,front]),V([b.x,y,front]),V([b.x,y,b.z]),b]);
+ }
+ // Around either end of the neutral bar: reserve a distinct return corridor
+ // rather than forcing all phases through the same narrow cross-section.
+ for(const x of [-3.06,3.06])for(const exitY of [5.12,5.18,5.24,5.31])for(const rear of [.76,.82])for(const front of [1.48,1.68,1.85])for(const y of [5.40,5.48,5.56].map(v=>v+lift*.5)){
+  if(y>b.y-.05)continue;result.push([a,V([a.x,exitY,a.z]),V([a.x,exitY,rear]),V([x,exitY,rear]),V([x,exitY,front]),V([x,y,front]),V([b.x,y,front]),V([b.x,y,b.z]),b]);
+ }
+ return result;
+}
+
+// V55: distinct LV Star and Delta routing; HV strategies share the legacy candidate generator.
+const HVStarRouter = (job,context)=>legacyCandidates(job,context);
+const HVDeltaRouter = (job,context)=>legacyCandidates(job,context);
+function selectRoutingStrategy(job,context){
+ const lv=job.kind.startsWith('LV');
+ const conn=lv?context.lvConnection:context.hvConnection;
+ return lv?(conn==='D'?LVDeltaRouter:LVStarRouter):(conn==='D'?HVDeltaRouter:HVStarRouter);
+}
+
+function cleanRoute(cand){const p=cand.filter((v,i)=>!i||v.distanceTo(cand[i-1])>.0001);let i=1;while(i<p.length-1){const a=p[i-1].toArray(),b=p[i].toArray(),c=p[i+1].toArray();if(pointSegmentDistance(b,a,c)<1e-7)p.splice(i,1);else i++;}return p;}
+function runPreviewRouting(jobs,root,context,previewAudit,render){
+ const checker=createPreviewCollisionChecker(jobs,root,context.state,context.obstacles,context.coverWidth,context.gap),{valid,radius,accepted}=checker;
+ const candidates=j=>selectRoutingStrategy(j,context)(j,context),chosen=new Map();
+ const factoryJobs=jobs.filter(j=>j.factoryPattern),factorySet=new Set(factoryJobs);
+ const batch=jobs.filter(j=>j.kind==='LV delta branch'&&!factorySet.has(j)),starBatch=jobs.filter(j=>j.kind==='LV bushing'&&context.lvConnection==='Y'),deferred=new Set([...batch,...starBatch,...factoryJobs]);
+ // Reserve the single risers before branches; all junctions are validated as complete assemblies.
+ jobs.sort((a,b)=>priority(a)-priority(b));function priority(j){return j.kind==='pin'?0:j.rail?1:j.kind==='HV neutral'?2:j.kind==='HV bushing'?3:j.kind==='LV delta riser'?4:5;}
+ function accept(j,c){if(c){chosen.set(j,c);accepted.push({pts:c.arr,r:radius(j),job:j,net:root(j.ka)});}}
+ for(const j of jobs){if(deferred.has(j))continue;if(j.a&&j.b)for(const cand of candidates(j)){const pts=cleanRoute(cand),arr=pts.map(p=>p.toArray());if(arr.length>1&&valid(j,arr)){accept(j,{pts,arr});break;}}}
+ if(factoryJobs.length){const selected=solveLVDeltaBatch(factoryJobs,context,checker,root);for(const j of factoryJobs)accept(j,selected.get(j));}
+ if(batch.length){const eligible=batch.filter(j=>jobs.some(r=>r.kind==='LV delta riser'&&r.assembly===j.assembly&&chosen.has(r))),selected=solveLVDeltaBatch(eligible,context,checker,root);
+  if(selected.size===eligible.length){for(const j of eligible)accept(j,selected.get(j));}
+  else{ // Fail closed by junction, but keep complete local assemblies if the global search is blocked.
+   const groups=[...new Set(eligible.map(j=>j.assembly))].map(id=>eligible.filter(j=>j.assembly===id)).sort((a,b)=>Math.max(...b.map(j=>j.a?.distanceTo(j.b)||0))-Math.max(...a.map(j=>j.a?.distanceTo(j.b)||0)));
+   for(const group of groups){if(group.length!==2)continue;const partial=solveLVDeltaBatch(group,context,checker,root);if(partial.size===group.length)for(const j of group)accept(j,partial.get(j));}
+  }
+ }
+ if(starBatch.length){const selected=solveConductorBatch(starBatch,context,checker,root,LVStarRouter);for(const j of starBatch)accept(j,selected.get(j));}
+ const bad=new Set(jobs.filter(j=>j.assembly&&!chosen.has(j)).map(j=>j.assembly));let count=0;
+ for(const j of jobs){const {a,b,kind,from,to}=j,rec={from,to,kind,ka:j.ka,kb:j.kb,assembly:j.assembly,factoryPattern:j.factoryPattern||null,status:'not drawn',start:a?.toArray()??null,end:b?.toArray()??null};previewAudit.push(rec);if(!a||!b){rec.reason='Missing terminal';continue;}if(!chosen.has(j)){rec.reason='No clear route found';continue;}if(bad.has(j.assembly)){rec.reason='Incomplete junction; entire assembly withheld';continue;}const c=chosen.get(j);rec.points=c.arr;rec.status='preview drawn';count++;render(j,c.pts);}
+ return count;
+}
+
+// AG strips: broad faces follow the factory X/Y plane. Width lies in X/Y
+// for face-on plates and inclined depth transitions. A pure depth run has
+// no unique face normal; transport the adjacent frame through that short offset.
+// Pure numeric vertex generation is deliberately testable without Three.js.
+function agVerticalStripVertices(centers,tangents,width,thick){
+ const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),scale=(a,k)=>a.map(x=>x*k),add=(a,b)=>a.map((x,i)=>x+b[i]),sub=(a,b)=>add(a,scale(b,-1)),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm=a=>Math.hypot(...a),unit=a=>scale(a,1/norm(a)),project=(a,d)=>sub(a,scale(d,dot(a,d)));
+ const ds=tangents.map(t=>norm(t)>1e-10?unit(t):[0,1,0]);
+ const axes=ds.map(d=>{const p=cross(d,[0,0,1]);return norm(p)>1e-5?unit(p):null;});
+ const fallback=d=>unit(project(Math.abs(d[0])<.9?[1,0,0]:[0,0,1],d));
+ // Align signs, transporting the previous section direction to each new plane.
+ // A rectangle is invariant under simultaneous reversal of its two section axes.
+ function transport(u,d,e){const c=dot(d,e),v=cross(d,e);if(c<-1+1e-8)return unit(project(u,e));const q=add(add(u,cross(v,u)),scale(cross(v,cross(v,u)),1/(1+c)));return unit(project(q,e));}
+ let last=-1;
+ for(let i=0;i<axes.length;i++)if(axes[i]){
+  if(last>=0){let u=axes[last];for(let k=last+1;k<=i;k++)u=transport(u,ds[k-1],ds[k]);if(dot(u,axes[i])<0)axes[i]=scale(axes[i],-1);}
+  last=i;
+ }
+ // Fill pure depth runs using transported end frames. Main X spans stay on edge.
+ for(let i=0;i<axes.length;){if(axes[i]){i++;continue;}const start=i;while(i<axes.length&&!axes[i])i++;const end=i-1,left=start-1,right=i<axes.length?i:-1;
+  let forward=null,backward=null;const l=[],r=[];
+  if(left>=0){forward=axes[left];for(let k=start;k<=end;k++){forward=transport(forward,ds[k-1],ds[k]);l[k-start]=forward;}}
+  if(right>=0){backward=axes[right];for(let k=end;k>=start;k--){backward=transport(backward,ds[k+1],ds[k]);r[k-start]=backward;}}
+  for(let k=start;k<=end;k++){const a=l[k-start],b=r[k-start];if(a&&b){const f=(k-left)/(right-left),angle=Math.atan2(dot(ds[k],cross(a,b)),dot(a,b));axes[k]=unit(add(scale(a,Math.cos(f*angle)),scale(cross(ds[k],a),Math.sin(f*angle))));}else axes[k]=a||b||fallback(ds[k]);}
+ }
+ const vertices=[],indices=[];
+ for(let i=0;i<centers.length;i++){const p=centers[i],u=axes[i],v=unit(cross(ds[i],u));for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]])vertices.push(...add(add(p,scale(u,a*width/2)),scale(v,b*thick/2)));
+  if(i)for(let j=0;j<4;j++){const a=(i-1)*4+j,b=(i-1)*4+(j+1)%4,c=i*4+(j+1)%4,e=i*4+j;indices.push(a,b,c,a,c,e);}}
+ const k=(centers.length-1)*4;indices.push(0,2,1,0,3,2,k,k+1,k+2,k,k+2,k+3);return {vertices,indices};
+}
+function agStripMesh(curve,width,thick,color){
+ const n=Math.max(12,Math.ceil(curve.getLength()/.015)),centers=[],tangents=[];
+ for(let i=0;i<=n;i++){const t=i/n,p=curve.getPointAt(t).toArray(),a=curve.getPointAt(Math.max(0,t-.0005)).toArray(),b=curve.getPointAt(Math.min(1,t+.0005)).toArray();centers.push(p);tangents.push(b.map((x,k)=>x-a[k]));}
+ const {vertices,indices}=agVerticalStripVertices(centers,tangents,width,thick);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));g.setIndex(indices);g.computeVertexNormals();return new THREE.Mesh(g,new THREE.MeshStandardMaterial({color,metalness:.7,roughness:.34,side:THREE.DoubleSide}));
+}
+
+function renderPreviewConductor(j,pts,{THREE,group,V,hardwareBox,rectangularMesh,agStripMesh,boltAt,faceBolts,amber}){
+ const {a,b,kind}=j;
+ if(kind==='LV delta riser'){
+  hardwareBox(group,a,...LV_JUNCTION_SIZE,0xb87949);
+  boltAt(group,a.clone().add(V([0,0,LV_JUNCTION_BOLT_Z])),V([0,0,1]),LV_FACE_BOLT_RADIUS);
+ }
+ if(j.rail){hardwareBox(group,V([(a.x+b.x)/2,a.y,a.z]),Math.abs(b.x-a.x),kind.startsWith('LV')?LV_RAIL_HEIGHT:.09,kind.startsWith('LV')?LV_RAIL_THICKNESS:.10,amber);return;}
+ const curve=new THREE.CurvePath();for(let i=1;i<pts.length;i++)curve.add(new THREE.LineCurve3(pts[i-1],pts[i]));const lv=kind.startsWith('LV');const mesh=lv?agStripMesh(curve,.18,.055,kind.startsWith('LV delta')?0xc58443:amber):new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(24,Math.ceil(curve.getLength()/.045)),.041,8,false),new THREE.MeshStandardMaterial({color:amber,roughness:.66}));mesh.name=kind+' — routing preview';group.add(mesh);
+ if(kind==='LV neutral'){
+  // One visible bolt at each actual rail attachment, never at the bushing.
+  const p=j.ka.startsWith('J:')?a:b,key=p.toArray().map(x=>x.toFixed(6)).join(',');
+  if(!faceBolts.has(key)){faceBolts.add(key);boltAt(group,p.clone().add(V([0,0,LV_RAIL_BOLT_Z])),V([0,0,1]),LV_FACE_BOLT_RADIUS);}
+ }
+}
+
+// V54: isolated development editor. Electrical endpoints are never editable.
+let editorScene=null, editorDraft=[], editorGhost=null;
+const editorOverrides=new Map();
+const routeEditorKey=j=>JSON.stringify([j.from,j.to,j.kind]);
+const editableRoute=j=>j.kind==='LV delta branch'||j.kind==='LV delta riser';
+function resetRouteEditor(){editorOverrides.clear();editorScene=null;editorDraft=[];editorGhost=null;$('#editIsolate').checked=false;}
+function editorCheck(j,arr,routes,jobs,root,context){
+ if(!Array.isArray(arr)||arr.length<2||arr.length>60||arr.some(p=>!Array.isArray(p)||p.length!==3||p.some(v=>!Number.isFinite(v))))return 'Invalid coordinates';
+ const near=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]))<.00001;
+ if(!near(arr[0],j.a.toArray())||!near(arr.at(-1),j.b.toArray()))return 'Endpoints changed; reset strip';
+ for(let i=1;i<arr.length;i++)if((arr[i].filter((v,k)=>Math.abs(v-arr[i-1][k])>.00001).length>2&&!(j.factoryPattern&&j.kind==='LV delta riser'&&arr.length===2))||near(arr[i],arr[i-1]))return 'Use a straight or planar inclined segment (one or two axes), without duplicate points';
+ const checker=createPreviewCollisionChecker(jobs,root,context.state,context.obstacles,context.coverWidth,context.gap);
+ for(const r of routes)if(r.j!==j)checker.accepted.push({pts:r.pts.map(p=>p.toArray()),r:checker.radius(r.j),net:root(r.j.ka),job:r.j});
+ if(!checker.valid(j,arr.map(p=>Object.assign([...p],{x:p[0],y:p[1],z:p[2]}))))return 'Preview clearance or model bounds failed';
+ // Prevent a strip from folding back through itself, apart from adjacent bends.
+ for(let i=1;i<arr.length;i++)for(let k=i+2;k<arr.length;k++)if(routeDistance(arr[i-1],arr[i],arr[k-1],arr[k])<.00001)return 'Strip crosses itself';
+ return '';
+}
+function applyEditorOverrides(routes,jobs,root,context){
+ for(const [key,arr] of editorOverrides){const r=routes.find(r=>routeEditorKey(r.j)===key);if(!r)continue;const error=editorCheck(r.j,arr,routes,jobs,root,context);const audit=previewAudit.find(a=>a.from===r.j.from&&a.to===r.j.to&&a.kind===r.j.kind);if(error){if(audit)audit.editorWarning=error;continue;}r.pts=arr.map(V);if(audit){audit.points=arr.map(p=>[...p]);audit.routeSource='manual editor';}}
+}
+function selectedEditRoute(){return editorScene?.routes.find(r=>routeEditorKey(r.j)===$('#editRoute').value&&editableRoute(r.j));}
+function removeEditorGhost(){if(editorGhost&&editorGhost.parent){disposeGroup(editorGhost);editorGhost.parent.remove(editorGhost);}editorGhost=null;}
+function editorVisibility(){if(!editorScene)return;const key=$('#editRoute').value,only=$('#editIsolate').checked&&!!selectedEditRoute();for(const p of editorScene.group.children)p.visible=(!only||p.userData.routeKey===key)&&(p.userData.routeSide==='HV'?$('#showHVRoutes').checked:$('#showLVRoutes').checked);}
+function showEditorPoints(){const panel=$('#editPoints');panel.replaceChildren();const table=document.createElement('table');table.style.cssText='width:100%;font-size:10px;table-layout:fixed';table.innerHTML='<thead><tr><th>#</th><th>X</th><th>Y</th><th>Z</th><th></th></tr></thead>';const body=document.createElement('tbody');table.append(body);
+ editorDraft.forEach((p,i)=>{const tr=document.createElement('tr'),locked=i===0||i===editorDraft.length-1;const label=document.createElement('td');label.textContent=locked?(i?'End':'Start'):i;tr.append(label);p.forEach((v,k)=>{const td=document.createElement('td'),inp=document.createElement('input');inp.type='number';inp.step='.05';inp.style.cssText='width:100%;min-width:0;padding:2px;font-size:11px';inp.value=String(Number(v.toFixed(6)));inp.disabled=locked;inp.oninput=()=>{editorDraft[i][k]=inp.value===''?NaN:Number(inp.value);};td.append(inp);tr.append(td);});const td=document.createElement('td');if(!locked){const b=document.createElement('button');b.textContent='×';b.onclick=()=>{editorDraft.splice(i,1);showEditorPoints();};td.append(b);}tr.append(td);body.append(tr);});panel.append(table);
+}
+function loadEditorSelection(){removeEditorGhost();const r=selectedEditRoute();editorDraft=r?r.pts.map(p=>p.toArray()):[];showEditorPoints();editorVisibility();$('#editStatus').textContent=r?'Editing '+r.j.from+' → '+r.j.to+'. Endpoints locked.':'Import an AG Delta design with routed strips.';}
+function refreshRouteEditor(){editorGhost=null;if(!automaticPlan)editorScene=null;const select=$('#editRoute'),old=select.value;select.replaceChildren();for(const r of editorScene?.routes||[])if(editableRoute(r.j)){const o=document.createElement('option');o.value=routeEditorKey(r.j);o.textContent=r.j.from+' → '+r.j.to;select.append(o);}if([...select.options].some(o=>o.value===old))select.value=old;loadEditorSelection();const enabled=!!selectedEditRoute();for(const id of ['editAdd','editPreview','editApply','editReset','editExport','editIsolate'])$('#'+id).disabled=!enabled;
+ const warnings=previewAudit.filter(a=>a.editorWarning);if(warnings.length)$('#editStatus').textContent='Saved path rejected after geometry change: '+warnings.map(a=>a.from+': '+a.editorWarning).join('; ');
+}
+function editAddBend(){if(editorDraft.length<2||editorDraft.length>=60)return;let longest=0,index=1;for(let i=1;i<editorDraft.length;i++){const d=Math.hypot(...editorDraft[i].map((v,k)=>v-editorDraft[i-1][k]));if(d>longest){longest=d;index=i;}}editorDraft.splice(index,0,editorDraft[index].map((v,k)=>(v+editorDraft[index-1][k])/2));showEditorPoints();}
+function editorPreview(){const r=selectedEditRoute();if(!r)return;removeEditorGhost();const error=editorCheck(r.j,editorDraft,editorScene.routes,editorScene.jobs,editorScene.root,editorScene.context);if(editorDraft.some(p=>p.some(v=>!Number.isFinite(v)||Math.abs(v)>20))){$('#editStatus').textContent=error;return;}editorGhost=new THREE.Group();wireGroup.add(editorGhost);const curve=new THREE.CurvePath();for(let i=1;i<editorDraft.length;i++){const a=V(editorDraft[i-1]),b=V(editorDraft[i]);if(a.distanceTo(b)>.00001)curve.add(new THREE.LineCurve3(a,b));}if(curve.curves.length)editorGhost.add(agStripMesh(curve,.18,.055,error?0xdc3545:0x147cc5));$('#editStatus').textContent=error?'Red draft only — '+error:'Blue draft — preview check passed. Apply to replace strip.';}
+function editorApply(){const r=selectedEditRoute();if(!r)return;const error=editorCheck(r.j,editorDraft,editorScene.routes,editorScene.jobs,editorScene.root,editorScene.context);if(error){$('#editStatus').textContent='Not applied: '+error;return;}const key=routeEditorKey(r.j);editorOverrides.set(key,editorDraft.map(p=>[...p]));rebuildWires();if(!previewAudit.some(a=>a.from===r.j.from&&a.to===r.j.to&&a.routeSource==='manual editor')){$('#editStatus').textContent='Override not accepted after rebuild; check audit.';return;}$('#editStatus').textContent='Applied. Preview clearance check passed; hardware clearance not certified.';}
+function editorExport(){const data={format:'taplab-routing-editor-1',configuration:importedRaw,coordinates:'model units; X across phases, Y vertical, Z depth',geometry:{bushingLift:state.bushingLift,spacing:state.spacing,bendHeight:state.bendHeight},routes:(editorScene?.routes||[]).filter(r=>editableRoute(r.j)).map(r=>({from:r.j.from,to:r.j.to,points:r.pts.map(p=>p.toArray()),edited:previewAudit.some(a=>a.from===r.j.from&&a.to===r.j.to&&a.routeSource==='manual editor')})),draft:{key:$('#editRoute').value,points:editorDraft}};const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='AG_Delta_Routing_Paths.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
+$('#showHVRoutes').onchange=editorVisibility;$('#showLVRoutes').onchange=editorVisibility;$('#showSelector').onchange=()=>{if(tapGroup)tapGroup.visible=$('#showSelector').checked;};$('#editRoute').onchange=loadEditorSelection;$('#editIsolate').onchange=editorVisibility;$('#editAdd').onclick=editAddBend;$('#editPreview').onclick=editorPreview;$('#editApply').onclick=editorApply;$('#editReset').onclick=()=>{const r=selectedEditRoute();if(r){editorOverrides.delete(routeEditorKey(r.j));rebuildWires();}};$('#editExport').onclick=editorExport;
+
+let lastDiagnostics=null;
+function drawAutomaticPreview(){
+ editorScene=null;lastDiagnostics=null;
+ if(!automaticPlan||(automaticPlan.type&&automaticPlan.type!==state.tapType)||(!automaticPlan.type&&state.tapType!=='delta'))return;
+ const plan=automaticPlan,amber=0xd69235,group=new THREE.Group();group.name='Automatic routing — conductor separation preview';wireGroup.add(group);
+ const {jobs,root}=buildRoutingJobs(plan,{state,activeWires,autoPoint,V,lvConnection:importedRaw?.lv?.conn});
+ const context={state,V,hvConnection:importedRaw?.hv?.conn||(state.tapType==='delta'?'D':'Y'),lvConnection:importedRaw?.lv?.conn||'Y',obstacles:[...buildMechanicalObstacles({state,leadParts,lvLeadParts,pinPositions,bushingParts,windingWorld,coords}),...junctionObstacles(jobs)],coverWidth,gap:clearance(),raw:importedRaw};
+ const routes=[],assemblies=scene.children.filter(o=>o.userData?.tapAssembly).map(o=>o.userData.tapType),preflight=diagnosePlan(plan,jobs,root,[],assemblies,context);
+ if(preflight.errors.length){for(const j of jobs)previewAudit.push({from:j.from,to:j.to,kind:j.kind,ka:j.ka,kb:j.kb,assembly:j.assembly,status:'not drawn',reason:'Topology preflight rejected'});}
+ else runPreviewRouting(jobs,root,context,previewAudit,(j,pts)=>routes.push({j,pts}));
+ applyEditorOverrides(routes,jobs,root,context);
+ const faceBolts=new Set();
+ for(const {j,pts} of routes){const part=new THREE.Group();part.userData.routeKey=routeEditorKey(j);part.userData.routeSide=j.kind.startsWith('LV')?'LV':'HV';group.add(part);renderPreviewConductor(j,pts,{THREE,group:part,V,hardwareBox,rectangularMesh,agStripMesh,boltAt,faceBolts,amber});}
+ editorScene={routes,jobs,root,context,group};
+ const count=routes.length;lastDiagnostics=diagnosePlan(plan,jobs,root,previewAudit,scene.children.filter(o=>o.userData?.tapAssembly).map(o=>o.userData.tapType),context);
+ const failed=previewAudit.filter(p=>p.status!=='preview drawn');$('#configStatus').textContent='Automatic routing: '+count+' drawn; '+failed.length+' blocked. '+(failed.length?failed.map(p=>p.from+' → '+p.to).join('; '):'All planned connections drawn.')+' | Topology: '+(lastDiagnostics.errors.length?lastDiagnostics.errors.join('; '):'valid')+' | Hardware clearance not certified.';
+ $('#modelDiagnostics').textContent=JSON.stringify({tapAssemblies:lastDiagnostics.tapAssemblies,topology:lastDiagnostics.errors.length?lastDiagnostics.errors:'PASS',planned:lastDiagnostics.planned,drawn:lastDiagnostics.drawn,lvJunctions:lastDiagnostics.lvJunctions,AGFactoryPattern:jobs.filter(j=>j.factoryPattern&&j.kind==='LV delta riser').map(j=>({junction:j.from,bushing:j.to,pattern:j.factoryPattern})),blocked:failed.map(p=>p.from+' → '+p.to+': '+p.reason)},null,2);
+}
+
+function clearAutomatic(){resetRouteEditor();automaticPlan=null;importedRaw=null;Object.values(wiring).forEach(m=>m.clear());buses.clear();rebuildLeads();syncTapControls();refreshBusUI();refreshWireUI();rebuildWires();$('#configPlan').textContent='';$('#modelDiagnostics').textContent='';$('#configStatus').textContent='Automatic connections cleared.';}
+$('#clearAuto').onclick=clearAutomatic;
+function importDelta(raw,{replace=false}={}){
+ if(!scene||document.body.dataset.scene!=='ready')throw Error('Wait until 3D scene is loaded');
+ const vector=raw.format==='vectorlab-1',info=vector?validateVector(raw):null,next=vector?null:normalize(raw);
+ const names=raw.bushings||{HV:['A','B','C',...(raw.hv?.neutral?['N']:[])],LV:['a','b','c',...(raw.lv?.neutral?['n']:[])]};
+ if(!Array.isArray(names.HV)||!Array.isArray(names.LV)||names.HV.length!==(raw.hv?.neutral?4:3)||(vector?names.LV.length!==(raw.lv?.neutral?4:3):![3,4].includes(names.LV.length))||![...names.HV,...names.LV].every(x=>typeof x==='string'&&x.trim()&&x.length<=20)||new Set([...names.HV,...names.LV]).size!==names.HV.length+names.LV.length)throw Error('Invalid or duplicate bushing names');
+ const plan=physicalPlan(vector?buildVectorPlan(raw,info,names):buildAutomaticPlan(raw,next,names));
+ if(!replace&&(Object.values(wiring).some(m=>m.size)||buses.size||automaticPlan)&&!confirm('Replace existing wiring and busbars?'))return;
+ importing=true;try{resetRouteEditor();automaticPlan=null;Object.values(wiring).forEach(m=>m.clear());buses.clear();if(next)deltaConfig=next;
+ importedRaw=vector?commonExport(raw):structuredClone(raw);bushingNames.HV=[...names.HV];bushingNames.LV=[...names.LV];
+ state.tapPosition=vector?info.position:next.tapPosition;state.pinCounts.star=5;const oldType=state.tapType;chooseTap(vector?info.type:'delta');if(oldType===state.tapType)rebuildLeads();changeBushings();automaticPlan=plan;
+ for(const [a,b] of plan.regular)activeWires().set(a,b);refreshBusUI();refreshWireUI();renderDeltaCard();}catch(e){automaticPlan=null;importedRaw=null;Object.values(wiring).forEach(m=>m.clear());buses.clear();if(wireGroup){scene.remove(wireGroup);disposeGroup(wireGroup);wireGroup=null;}throw Error('Scene rebuild failed; automatic wiring cleared: '+e.message);}finally{importing=false;}rebuildWires();
+ $('#configPlan').textContent=(info?.type==='none'?'HV Star: neutral not entirely on Finish — direct winding, no tap changer.\n':'')+[...plan.extra.map(e=>e.a+' → '+e.b),...plan.lvJunctions.map(j=>j.members.join(' + ')+' → '+j.id+' → '+j.bushing)].join('\n')+'\n'+(plan.hvNeutral?.length?'HV neutral: '+plan.hvNeutral.join(' + ')+' → '+(plan.hvNeutralBushing||'internal star point')+'\n':'')+(plan.neutral.length?'LV neutral: '+plan.neutral.join(' + ')+' → '+(plan.neutralBushing||'internal star point'):'')+'\nSelector: '+(state.tapType==='delta'?DELTA_ORDER.join('–'):state.tapType==='star'?'1–2–3–4–5':'none');
+}
+function reportConfig(fn){try{fn()}catch(e){$('#configStatus').textContent='Rejected: '+e.message}}
+const referenceYNd11={"format":"vectorlab-1","hv":{"conn":"Y","neutral":true,"route":1,"map":[0,1,2],"coils":[{"dir":-1,"pol":1,"lead":1},{"dir":-1,"pol":1,"lead":1},{"dir":-1,"pol":1,"lead":1}]},"lv":{"conn":"D","neutral":false,"route":-1,"map":[0,1,2],"coils":[{"dir":1,"pol":1,"lead":-1},{"dir":1,"pol":1,"lead":-1},{"dir":1,"pol":1,"lead":-1}]},"voltage":20000,"lvRated":400,"ratio":28.867513459481287,"wiring":{"version":1,"hv":{"closure":[],"bushings":[["HV-BUSH-A","HV-A-S"],["HV-BUSH-B","HV-B-S"],["HV-BUSH-C","HV-C-S"]],"neutral":["HV-A-F","HV-B-F","HV-C-F"],"neutralBushing":"HV-BUSH-N"},"lv":{"closure":[["LV-C-F","LV-A-S"],["LV-A-F","LV-B-S"],["LV-B-F","LV-C-S"]],"bushings":[["LV-BUSH-a","LV-A-F"],["LV-BUSH-b","LV-B-F"],["LV-BUSH-c","LV-C-F"]],"neutral":[],"neutralBushing":null}},"tapPosition":3,"bushings":{"HV":["A","B","C","N"],"LV":["a","b","c"]}};
+$('#loadReference').onclick=()=>reportConfig(()=>{const raw=structuredClone(referenceYNd11);$('#configText').value=JSON.stringify(raw,null,2);importDelta(raw);});
+$('#applyConfig').onclick=()=>reportConfig(()=>importDelta(JSON.parse($('#configText').value)));
+$('#configFile').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;$('#configText').value=await f.text();importDelta(JSON.parse($('#configText').value))}catch(err){$('#configStatus').textContent='Rejected: '+err.message}finally{e.target.value=''}};
+$('#exportConfig').onclick=()=>{const data=importedRaw?.format==='vectorlab-1'?commonExport({...importedRaw,tapPosition:state.tapPosition,bushings:{HV:[...bushingNames.HV],LV:[...bushingNames.LV]}}):{...deltaConfig,tapPosition:state.tapType==='delta'?state.tapPosition:deltaConfig.tapPosition,bushings:{HV:[...bushingNames.HV],LV:[...bushingNames.LV]}};const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='taplab-3d-configuration.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+
+
+function terminalState(role,id){const k=({winding:'W:',bushing:'BU:',pin:'P:'}[role])+id,related=previewAudit.filter(a=>a.ka===k||a.kb===k);const manual=role==='winding'?(activeWires().has(id)||[...buses.values()].some(b=>b.members.has(id))):role==='bushing'?[...activeWires().values()].includes(id):[...activeWires().values()].includes(id);const manualDrawn=role==='winding'?routingReport.get(id)==='Routed':[...activeWires()].some(([a,b])=>b===id&&routingReport.get(a)==='Routed');return {assigned:related.length>0||manual,connected:related.some(a=>a.status==='preview drawn')||manualDrawn};}
+function wiringAudit(){
+ const assigned=[...activeWires()].map(([from,to])=>({from,to,status:routingReport.get(from)||'not routed',preview:previewAudit.some(p=>p.from===from&&p.to===to&&p.status==='preview drawn')}));
+ const expected=automaticPlan?{regular:automaticPlan.regular.map(([from,to])=>({from,to})),extra:automaticPlan.extra.map(e=>({from:e.a,to:e.b,kind:e.kind})),lvJunctions:structuredClone(automaticPlan.lvJunctions||[]),neutralMembers:[...automaticPlan.neutral],neutralBushing:automaticPlan.neutralBushing,hvNeutralMembers:automaticPlan.hvNeutral||[],hvNeutralBushing:automaticPlan.hvNeutralBushing||null}:null;
+ const rendered=[...assigned.filter(e=>e.status==='Routed').map(e=>({...e,rendering:'standard route'})),...previewAudit.filter(e=>e.status==='preview drawn')];
+ const terminals=Object.fromEntries([...bushingParts].map(([id,p])=>{const endpoint='B:'+id;return [id,{side:p.side,position:autoPoint(endpoint,'bushing')?.toArray(),drawnConnections:rendered.filter(e=>(e.to===endpoint && (e.kind==='HV bushing'||e.kind==='HV neutral'||e.kind==='LV bushing'||e.kind==='LV delta riser'||e.kind==='LV neutral'||e.from.startsWith('LV:')||e.from.startsWith('BUS:')))).map(e=>({from:e.from,to:e.to,status:e.status}))}]}));
+ return {format:'taplab-3d-wiring-audit-1',version:'V66',input:importedRaw,normalizedDelta:deltaConfig,tapType:state.tapType,tapAssemblies:scene.children.filter(o=>o.userData?.tapAssembly).map(o=>o.userData.tapType),tapPosition:state.tapPosition,expected,diagnostics:lastDiagnostics,terminalCapacity:automaticPlan?.capacity||null,assigned,previewAttempts:previewAudit,renderedConnections:rendered,bushings:terminals,hvTerminals:window.TapLabThree.getHVTerminals(),lvTerminals:window.TapLabThree.getLVTerminals(),selectorPins:window.TapLabThree.getTapPins(),manualBusbars:window.TapLabThree.getBusbars(),routingReport:Object.fromEntries(routingReport),warnings:Object.entries(terminals).filter(([id,p])=>!p.drawnConnections.length).map(([id])=>'No recorded drawn cable at bushing '+id),limitations:'Illustrative geometry and conservative envelope checks only; not certified insulation or production clearances. Rendered paths are tracked, not proof of browser visibility.'};
+}
+$('#exportAudit').onclick=()=>{if(!scene||document.body.dataset.scene!=='ready'){ $('#auditStatus').textContent='3D scene not ready';return;}const data=wiringAudit();const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='TapLab_V59_Actual_Wiring.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('#auditStatus').textContent=data.renderedConnections.length+' recorded drawn connections. '+data.warnings.join('; ');};
+
+function selectedBus(){return buses.get($('#busPick').value);}
+function sourcePoint(id){const lv=id.startsWith('LV:'),p=lv?lvLeadParts.get(id.slice(3)):leadParts.get(id);if(!p)return null;const t=lv?p.output:p.points.at(-1);return V(windingWorld(lv?t:[t[0],t[1]+.12,t[2]]));}
+function refreshBusUI(){const pick=$('#busPick'),old=pick.value;pick.replaceChildren();for(const [id,b] of buses)pick.add(new Option(b.name,id));if(buses.has(old))pick.value=old;const b=selectedBus();$('#busMembers').replaceChildren();$('#busName').value=b?.name||'';for(const [id,key] of [['busY','y'],['busZ','z'],['busW','w'],['busT','t']])$('#'+id).value=b?.[key]??'';if(!b)return;for(const ph of ['A','B','C'])for(const k of (b.side==='LV'?['S','F']:hvExitOrder())){const id=(b.side==='LV'?'LV:':'')+ph+':'+k,lab=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=b.members.has(id);lab.className='switch';lab.append(c,document.createTextNode(b.side+' '+ph+'-'+k));$('#busMembers').append(lab);c.onchange=()=>{if(c.checked){for(const other of buses.values())other.members.delete(id);for(const m of Object.values(wiring))m.delete(id);b.members.add(id);}else b.members.delete(id);refreshBusUI();refreshWireUI();rebuildWires();};}}
+$('#newBus').onclick=()=>{if(automaticPlan){wireMessage('Clear automatic connections first.','Önce otomatik bağlantıları silin.');return;}const side=$('#busSide').value,id='BUS:'+ ++busSerial,n=[...buses.values()].filter(b=>b.side===side).length;buses.set(id,{side,name:'BUS-'+side+'-'+String(busSerial).padStart(2,'0'),members:new Set(),y:5.33+n*.20,z:(side==='LV'?1:-1)*(1.45+n*.22),w:side==='LV'?.28:.16,t:.085});refreshBusUI();$('#busPick').value=id;refreshBusUI();refreshWireUI();};
+$('#busPick').onchange=refreshBusUI;
+$('#renameBus').onclick=()=>{const b=selectedBus(),name=$('#busName').value.trim();if(b&&name){if([...buses.values()].some(o=>o!==b&&o.name===name))return;b.name=name;refreshBusUI();refreshWireUI();rebuildWires();}};
+$('#applyBus').onclick=()=>{const b=selectedBus();if(!b)return;for(const [id,key] of [['busY','y'],['busZ','z'],['busW','w'],['busT','t']]){const el=$('#'+id);if(!el.checkValidity()||!el.value)return;}for(const [id,key] of [['busY','y'],['busZ','z'],['busW','w'],['busT','t']])b[key]=Number($('#'+id).value);rebuildWires();};
+$('#deleteBus').onclick=()=>{const id=$('#busPick').value;buses.delete(id);for(const m of Object.values(wiring))m.delete(id);refreshBusUI();refreshWireUI();rebuildWires();};
+function refreshBushingUI(){const p=$('#bushingPick'),old=p.value;p.replaceChildren();for(const side of ['HV','LV'])for(const id of bushingNames[side])p.add(new Option(id,id));if([...p.options].some(o=>o.value===old))p.value=old;$('#bushingEditor').textContent=bushingNames.HV.length+' HV + '+bushingNames.LV.length+' LV';}
+function changeBushings(){if(!scene)return;addUnconnectedBushings();updateCover();refreshBushingUI();refreshWireUI();rebuildWires();}
+for(const side of ['HV','LV'])$('#add'+side).onclick=()=>{if(automaticPlan){wireMessage('Clear automatic configuration before changing bushings.','Önce otomatik bağlantıları silin.');return;}const names=bushingNames[side];let name=$('#bushingName').value.trim();if(!name){name=side+'N';let i=5;while([...bushingNames.HV,...bushingNames.LV].includes(name))name=side+i++;}if([...bushingNames.HV,...bushingNames.LV].includes(name)){wireMessage('Duplicate bushing name.','Aynı isim.');return;}names.push(name);$('#bushingName').value='';changeBushings();};
+$('#removeB').onclick=()=>{if(automaticPlan){wireMessage('Clear automatic configuration before changing bushings.','Önce otomatik bağlantıları silin.');return;}const id=$('#bushingPick').value;if(!id)return;const affected=Object.values(wiring).some(m=>[...m.values()].includes('B:'+id));if(affected&&!confirm('Remove bushing and its connections? / Bağlantılar silinsin mi?'))return;for(const side of ['HV','LV'])bushingNames[side]=bushingNames[side].filter(n=>n!==id);for(const m of Object.values(wiring))for(const [a,b] of m)if(b==='B:'+id)m.delete(a);changeBushings();};
+function renderBuses(check,slots,drawn){
+ for(const [id,b] of buses){const members=[...b.members].sort(),lv=b.side==='LV',points=members.map(sourcePoint).filter(Boolean);if(!points.length)continue;const r=lv?Math.hypot(b.w/2,b.t/2):.065,y=b.y,z=b.z,min=Math.min(...points.map(p=>p.x))-.16,max=Math.max(...points.map(p=>p.x))+.16;
+ const left=V([min,y,z]),right=V([max,y,z]),rail=new THREE.LineCurve3(left,right),railRoute={a:id,b:id,pts:rail.getSpacedPoints(Math.ceil((max-min)/.02)),r:lv?Math.hypot(b.w/2,b.t/2):.065};
+ if(!check.valid(railRoute)){routingReport.set(id,'Busbar corridor blocked');continue;}
+ const staged=[],local=new THREE.Group();let failed=false;const baseline=check.accepted.length;
+ function route(a,start,end,dest,extension=false){const rise=end.y-start.y,candidates=[[start,V([start.x,start.y+.06,start.z]),V([end.x,end.y-.06,end.z]),end],[start,V([start.x,start.y+rise*.35,start.z]),V([end.x,end.y-rise*.35,end.z]),end],[start,end]];for(const candidate of candidates){for(const rad of [.10,.06,.035]){const path=roundedPath(candidate,rad);if(!path||path.getLength()<.01)continue;const obj={a,b:dest,pts:path.getSpacedPoints(Math.max(20,Math.ceil(path.getLength()/.018))),r:lv?Math.hypot(.13,.045):.035,path};if(check.valid(obj)){check.accepted.push(obj);staged.push(obj);return obj;}}}return null;}
+ for(const a of members){const start=sourcePoint(a);if(!start){failed=true;break;}const end=V([start.x,y,z]);const item=route(a,start,end,id);if(!item){failed=true;break;}}
+ if(failed){check.accepted.length=baseline;routingReport.set(id,'Member route unavailable; junction not drawn');continue;}
+ // Deliberate contact at the common rail is allowed; check it against later unrelated routes.
+ check.accepted.push(railRoute);local.add(lv?hardwareBox(new THREE.Group(),V([(min+max)/2,y,z]),max-min,b.w,b.t):tube([left.toArray(),right.toArray()],.065,0xb39770,40));
+ for(const obj of staged){local.add(lv?rectangularMesh(obj.path,.26,.085,0xb36e3e):new THREE.Mesh(new THREE.TubeGeometry(obj.path,48,.035,10,false),new THREE.MeshStandardMaterial({color:0xb39770})));const end=obj.pts.at(-1);hardwareBox(local,end,.25,.18,.095,lv?0xb87949:0xb98a46);boltAt(local,end.clone().add(V([0,0,.07])),V([0,0,1]),.035);routingReport.set(obj.a,'Routed');}
+ routingReport.set(id,'Routed');wireGroup.add(local);const slot=slots.get(id);if(slot){const x=THREE.MathUtils.clamp(slot.end.x,min+.08,max-.08),start=V([x,y,z]);const removed=check.accepted.splice(check.accepted.indexOf(railRoute),1);const item=route(id,start,slot.end,slot.b,true);check.accepted.push(...removed);if(item){local.add(lv?rectangularMesh(item.path,.26,.085,0xb36e3e):new THREE.Mesh(new THREE.TubeGeometry(item.path,48,.035,10,false),new THREE.MeshStandardMaterial({color:0xb39770})));renderJoint(slot,local,drawn);}else routingReport.set(id,'Busbar drawn; extension unavailable');}
+ }
+ $('#busStatus').textContent=[...buses].map(([id,b])=>b.name+': '+(routingReport.get(id)||'No members')).join(' | ');
+}
+refreshBusUI();refreshBushingUI();
+function init(){scene=new THREE.Scene();scene.background=new THREE.Color(0xf3f7fb);scene.fog=new THREE.Fog(0xf3f7fb,18,37);
+labelRaycaster=new THREE.Raycaster();labelTmpWorld=new THREE.Vector3();labelTmpNdc=new THREE.Vector3();
+camera=new THREE.PerspectiveCamera(38,1,.1,100);camera.position.set(10,9.4,14);
+renderer=new THREE.WebGLRenderer({canvas:$('#scene'),antialias:true,preserveDrawingBuffer:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.5;
+controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,3.82,.0);controls.enableDamping=true;controls.dampingFactor=.06;controls.minDistance=7;controls.maxDistance=28;controls.maxPolarAngle=Math.PI*.92;controls.update();syncTouchViewer();
+scene.add(new THREE.HemisphereLight(0xf8fbff,0xa18c74,2.25));const keyLight=new THREE.DirectionalLight(0xffffff,3.0);keyLight.position.set(-7,12,10);keyLight.castShadow=true;keyLight.shadow.mapSize.set(2048,2048);keyLight.shadow.camera.left=-12;keyLight.shadow.camera.right=12;keyLight.shadow.camera.top=12;keyLight.shadow.camera.bottom=-12;keyLight.shadow.camera.near=1;keyLight.shadow.camera.far=34;keyLight.shadow.bias=-.0002;scene.add(keyLight);
+const fill=new THREE.DirectionalLight(0xd2e8ff,1.15);fill.position.set(6,6,-7);scene.add(fill);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(150,150),new THREE.MeshStandardMaterial({color:0xe9eff5,roughness:1}));floor.rotation.x=-Math.PI/2;floor.position.y=.06;floor.receiveShadow=true;scene.add(floor);
+groupLeads=new THREE.Group();groupBoards=new THREE.Group();groupWindings=new THREE.Group();groupLabels=new THREE.Group();groupBushings=new THREE.Group();groupHVBushings=new THREE.Group();groupLVBushings=new THREE.Group();groupLVWindings=new THREE.Group();groupLVLeads=new THREE.Group();scene.add(groupWindings,groupBoards,groupLeads,groupLabels,groupLVWindings,groupLVLeads,groupBushings);
+// Enlarge the complete winding assembly horizontally, keeping circular cross sections.
+const WINDING_SCALE=1.025;
+for(const g of [groupWindings,groupLVWindings,groupLeads,groupLVLeads,groupLabels,groupBoards])g.scale.set(WINDING_SCALE,1,WINDING_SCALE);
+const paper=createPaperMap();for(const p of ['A','B','C'])buildWinding(p,coords[p],paper);addBoards();groupBoards.visible=state.showSupport;rebuildLeads();addLVWindings();addUnconnectedBushings();rebuildTap();updateCover();applyLabelMode();
+raycaster=new THREE.Raycaster();mouse=new THREE.Vector2();let down=null;renderer.domElement.addEventListener('pointerdown',e=>{down=mobileViewer&&!touchOrbitActive?null:[e.clientX,e.clientY]});renderer.domElement.addEventListener('pointercancel',()=>{down=null;});renderer.domElement.addEventListener('pointerup',e=>{const start=down;down=null;if((mobileViewer&&!touchOrbitActive)||!start||Math.hypot(e.clientX-start[0],e.clientY-start[1])>5)return;const rect=renderer.domElement.getBoundingClientRect();mouse.x=(e.clientX-rect.left)/rect.width*2-1;mouse.y=-(e.clientY-rect.top)/rect.height*2+1;raycaster.setFromCamera(mouse,camera);const hits=raycaster.intersectObjects(hitMeshes,false);if(hits.length){const {phase,lead}=hits[0].object.userData;setChoice('phase',phase);setChoice('lead',lead);$('#wireLead').value=phase+':'+lead;refreshDestinations();}});
+const ro=new ResizeObserver(()=>resize());ro.observe(renderer.domElement.parentElement);resize();setView('iso',false);$('#loading').hidden=true;document.body.dataset.scene='ready';animate();}
+function resize(){if(!renderer)return;const el=renderer.domElement.parentElement,w=el.clientWidth,h=el.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+const views={iso:[12,10,13],front:[0,7.2,17.8],top:[0,21,.01],back:[0,7.2,-17.8],exits:[2.5,8.0,-11.5]};
+function setView(view,tween=true){if(!camera)return;state.currentView=view;const v=views[view];camera.position.set(...v);controls.target.set(0,view==='exits'?5.2:4.35,0);controls.update();$$('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));applyLabelMode();}
+$$('[data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+$('#snapshot').onclick=()=>{if(!renderer)return;renderer.render(scene,camera);const a=document.createElement('a');a.href=renderer.domElement.toDataURL('image/png');a.download='TapLab_ThreeJS_Windings.png';a.click();};
+function animate(){requestAnimationFrame(animate);animateTap();controls.update();updateManagedLabelVisibility();renderer.render(scene,camera);frames++;}
+const windingWorld=p=>[p[0]*1.025,p[1],p[2]*1.025];
+window.TapLabThree={
+ getState:()=>({...state,parts:leadParts.size,bushings:bushingParts.size,lvLeads:lvLeadParts.size,connections:activeWires()?.size||0,renderFrames:frames,ready:!!renderer}),
+ getBushingTerminals:()=>Object.fromEntries([...bushingParts].map(([k,p])=>[k,{position:[p.terminalPosition[0],p.terminalPosition[1]+state.bushingLift,p.terminalPosition[2]],...terminalState('bushing','B:'+k)}])) ,
+ getLVTerminals:()=>Object.fromEntries([...lvLeadParts].map(([k,p])=>[k,{anchor:windingWorld(p.anchor),output:windingWorld(p.output),...terminalState('winding','LV:'+k)}])),
+ getWiringAudit:wiringAudit,getAutomaticPlan:()=>automaticPlan?structuredClone(automaticPlan):null, getBusbars:()=>Object.fromEntries([...buses].map(([id,b])=>[id,{...b,members:[...b.members]}])),getRoutingReport:()=>Object.fromEntries(routingReport),getDiagnostics:()=>lastDiagnostics?structuredClone(lastDiagnostics):null,getTapPins:()=>Object.fromEntries([...pinPositions].map(([k,p])=>[k,[p[0],p[1]+state.bushingLift,p[2]]])),getConnections:()=>Object.fromEntries(activeWires()||[]),getAnchors:()=>Object.fromEntries([...leadParts].map(([k,p])=>[k,windingWorld(p.anchor)])),
+ getHVTerminals:()=>Object.fromEntries([...leadParts].map(([k,p])=>[k,{anchor:windingWorld(p.anchor),output:windingWorld([p.points.at(-1)[0],p.points.at(-1)[1]+.12,p.points.at(-1)[2]]),...terminalState('winding',k),side:'HV'}])),
+ getEquipmentRatings:()=>currentRatings?structuredClone(currentRatings):null,getBushingProfiles:()=>Object.fromEntries([...bushingParts].map(([id,p])=>[id,{side:p.side,sheds:p.sheds,external:p.terminalPosition,internal:p.internalPosition}])),
+ select:(phase,lead)=>{setChoice('phase',phase);setChoice('lead',lead)},setView};
+// Pure workshop rating and library logic. All voltages in kV except imported VectorLab V.
+const UM_CLASSES=[1.1,3.6,7.2,12,17.5,24,36];
+// Example current classes from supplier literature, NOT a stock list or a certified selection.
+const MV_BUSH_CURRENT_CLASSES=[250,630,1000,1250,2000,3150];
+const LV_BUSH_CURRENT_CLASSES=[250,630,1000,1250,1600,2000,2500,3150,4000,5000];
+const TAP_CURRENT_CLASSES=[10,30,63,125,250];
+function bushingClasses(um){return um<=1.1?LV_BUSH_CURRENT_CLASSES:MV_BUSH_CURRENT_CLASSES;}
+function tapClasses(um){return um>24?[63,125,250]:TAP_CURRENT_CLASSES;}
+function nextClass(value,classes){return classes.find(v=>v>=value-1e-9)??null;}
+function bushingProfile(um){if(!Number.isFinite(um)||um<=0||um>36)throw Error('Supported Um range: >0 to 36 kV');return um<=12?{sheds:2,height:1.45}:um<=24?{sheds:3,height:1.95}:{sheds:4,height:2.35};}
+function calculateRatings({power,hv,lv,tapDrop=5,hvUm=0,lvUm=0,hvConn}){
+ if(![power,hv,lv,tapDrop,hvUm,lvUm].every(Number.isFinite)||power<=0||hv<=0||lv<=0||hv<lv||hv>36||tapDrop<0||tapDrop>=100||!['Y','D'].includes(hvConn))throw Error('Enter positive kVA and line voltages (HV ≥ LV, HV ≤ 36 kV); tap reduction must be 0–99%.');
+ const uh=hvUm||nextClass(hv,UM_CLASSES),ul=lvUm||nextClass(lv,UM_CLASSES);
+ if(!UM_CLASSES.includes(uh)||!UM_CLASSES.includes(ul)||uh<hv||ul<lv)throw Error('Select an equipment voltage Um at least equal to nominal voltage, within 36 kV.');
+ const ih=power/(Math.sqrt(3)*hv),il=power/(Math.sqrt(3)*lv),ihMax=ih/(1-tapDrop/100),it=ihMax/(hvConn==='D'?Math.sqrt(3):1);
+ const item=(i,classes)=>({minimum:i,minimumWhole:Math.ceil(i-1e-10),example:nextClass(i,classes)});
+ return {power,hv,lv,tapDrop,hvConn,hvUm:uh,lvUm:ul,hvLine:ih,lvLine:il,hvMax:ihMax,hvBushing:item(ihMax,bushingClasses(uh)),lvBushing:item(il,bushingClasses(ul)),tap:item(it,tapClasses(uh)),profile:bushingProfile(uh)};
+}
+// Equivalent ideal phasor calculation from VectorLab's calc(): use dir*lead as its sign convention.
+function groupFromVector(raw){
+ const mod=(n,m)=>((n%m)+m)%m,wrap=d=>mod(d+180,360)-180;
+ const C=(x=0,y=0)=>[x,y],add=(a,b)=>C(a[0]+b[0],a[1]+b[1]),sub=(a,b)=>C(a[0]-b[0],a[1]-b[1]),mul=(a,k)=>C(a[0]*k,a[1]*k),mag=a=>Math.hypot(...a),ang=a=>Math.atan2(a[1],a[0])*180/Math.PI,sum=a=>a.reduce(add,C()),polar=d=>C(Math.cos(d*Math.PI/180),Math.sin(d*Math.PI/180));
+ const h=raw.hv,l=raw.lv,edges=s=>s.conn==='Y'?[[0,3],[1,3],[2,3]]:[0,1,2].map(i=>[i,mod(i+s.route,3)]),sign=c=>c.dir*c.lead;
+ const nodes=[C(),C(),C(),C()];h.map.forEach((n,i)=>nodes[n]=polar(-120*i));const flux=edges(h).map(([a,b],i)=>mul(sub(nodes[a],nodes[b]),sign(h.coils[i])));
+ if(mag(sum(flux))>Math.max(...flux.map(mag))*1e-7)throw Error('Unbalanced HV flux');
+ const e=flux.map((v,i)=>mul(v,sign(l.coils[i])));let ln=e;
+ if(l.conn==='D'){if(mag(sum(e))>Math.max(...e.map(mag))*1e-7)throw Error('LV delta does not close');ln=[C(),C(),C()];edges(l).forEach(([a,b],i)=>{if(a===0)ln[b]=mul(e[i],-1);if(b===0)ln[a]=e[i];});const avg=mul(sum(ln),1/3);ln=ln.map(x=>sub(x,avg));}
+ const lv=l.map.map(n=>ln[n]),a=ang(lv[0]),base=mag(lv[0]);if(!(base>0&&lv.every(x=>Math.abs(mag(x)-base)<=base*1e-7)&&[1,2].every(i=>Math.abs(wrap(ang(lv[i])-a+120*i))<1e-5)))throw Error('Invalid LV phase sequence or balance');
+ const clock=mod(Math.round(-a/30),12);if(Math.abs(wrap(a+clock*30))>1e-5)throw Error('Invalid clock');return h.conn+(h.neutral?'N':'')+l.conn.toLowerCase()+(l.neutral?'n':'')+clock;
+}
+function validateLibraryDesign(raw){
+ if(raw?.format!=='vectorlab-1')throw Error('Not a VectorLab design');
+ const info=validateVector(raw),names=raw.bushings||{HV:['A','B','C',...(raw.hv.neutral?['N']:[])],LV:['a','b','c',...(raw.lv.neutral?['n']:[])]};
+ if(!['HV','LV'].every(k=>Array.isArray(names[k])&&names[k].length===(raw[k.toLowerCase()].neutral?4:3)&&names[k].every(n=>typeof n==='string'&&n.trim()&&n.length<=20))||new Set([...names.HV,...names.LV]).size!==names.HV.length+names.LV.length)throw Error('Invalid bushing names');
+ physicalPlan(buildVectorPlan(raw,info,names));return groupFromVector(raw);
+}
+
+// Workshop-facing design library and equipment rating controls.
+let library=[], selectedDesign=null, currentRatings=null, scanEpoch=0, pendingSelection=false, ratingInputsEdited=false;
+const trText=(en,tr)=>state.lang==='tr'?tr:en;
+const ratingFormat=(x,d=2)=>Number(x).toLocaleString(state.lang==='tr'?'tr-TR':'en-US',{maximumFractionDigits:d});
+function ratingInputs(raw){return {power:$('#ratedPower').valueAsNumber,hv:$('#ratedHV').valueAsNumber,lv:$('#ratedLV').valueAsNumber,tapDrop:$('#tapDrop').valueAsNumber,hvUm:Number($('#hvUm').value),lvUm:Number($('#lvUm').value),hvConn:raw.hv.conn};}
+function bushingLabelLines(id,side){const r=currentRatings;if(!r)return [id];const hv=side==='HV',amps=hv?r.hvBushing:r.lvBushing,um=hv?r.hvUm:r.lvUm;return [id,`${um} kV · ≥${amps.minimumWhole} A`];}
+function renderRatings(){
+ const r=currentRatings;if(!r)return;
+ const row=(label,value,detail)=>{const d=document.createElement('div');d.className='rating-row';const l=document.createElement('div'),v=document.createElement('strong'),p=document.createElement('small');l.textContent=label;v.textContent=value;p.textContent=detail;d.append(l,v,p);return d;};
+ const ex=x=>x.example===null?trText('Supplier rating required','Üretici değeri gerekli'):trText('Catalog current example: ','Katalog akım örneği: ')+x.example+' A';
+ $('#ratingResults').replaceChildren(row(trText('HV bushings','YG buşingleri'),`${r.hvUm} kV · ≥ ${r.hvBushing.minimumWhole} A`,`${trText('Nominal line current','Anma hat akımı')} ${ratingFormat(r.hvLine)} A · ${r.profile.sheds} ${trText('sheds','etek')} · ${ex(r.hvBushing)}`),row(trText('LV bushings','AG buşingleri'),`${r.lvUm} kV · ≥ ${r.lvBushing.minimumWhole} A`,`${trText('Line current','Hat akımı')} ${ratingFormat(r.lvLine)} A · ${ex(r.lvBushing)}`),row(trText('HV off-circuit tap changer','YG enerjisiz kademe değiştirici'),`≥ ${r.tap.minimumWhole} A`,`${r.hvConn==='D'?'Δ · Iline / √3':'Y · Iline'} · ${ex(r.tap)}`));
+ $('#ratingBasis').textContent=trText(`HV current at −${r.tapDrop}% tap, full kVA. Neutral: same phase bushing rating used as preliminary default; check unbalance, grounding, harmonics and insulation. Catalog examples are current-class references only; verify voltage, design and availability.`,`YG akımı −%${r.tapDrop} kademede, tam kVA. Nötr: ön seçimde faz buşingi değeri; dengesizlik, topraklama, harmonikler ve yalıtım kontrol edilmeli. Katalog örnekleri yalnızca akım sınıfı içindir; gerilim, tasarım ve bulunabilirlik doğrulanmalıdır.`);
+}
+function applyRatings(){try{if(!selectedDesign)throw Error(trText('Select a design first.','Önce tasarım seçin.'));const next=calculateRatings(ratingInputs(selectedDesign.raw));currentRatings=next;renderRatings();if(scene&&document.body.dataset.scene==='ready'){addUnconnectedBushings();updateCover();applyLabelMode();}$('#ratingStatus').textContent=trText('Ratings updated. Connection routes unchanged.','Değerler güncellendi. Bağlantı rotaları değişmedi.');return true;}catch(e){$('#ratingStatus').textContent=e.message;return false;}}
+function setLibrary(entries,errors=[]){
+ const valid=[],rejected=[...errors];for(const entry of entries){try{valid.push({...entry,group:validateLibraryDesign(entry.raw)});}catch(e){rejected.push({name:entry.name,error:e.message});}}
+ library=valid.sort((a,b)=>a.group.localeCompare(b.group,undefined,{numeric:true})||a.name.localeCompare(b.name));
+ const previous=selectedDesign?.name,groups=[...new Set(library.map(e=>e.group))],sel=$('#designGroup');sel.replaceChildren(new Option(trText('Select vector group','Bağlantı grubu seçin'),''));groups.forEach(g=>sel.add(new Option(g,g)));sel.disabled=!groups.length;
+ $('#libraryStatus').textContent=trText(`${library.length} valid files · ${groups.length} vector groups · ${rejected.length} skipped`,`${library.length} geçerli dosya · ${groups.length} bağlantı grubu · ${rejected.length} atlandı`);
+ $('#libraryErrors').textContent=rejected.map(e=>`${e.name}: ${e.error}`).join('\n');$('#libraryDetails').hidden=!rejected.length;
+ const keep=library.find(e=>e.name===previous);if(keep){sel.value=keep.group;fillVariants(keep.name);if(selectedDesign&&JSON.stringify(selectedDesign.raw)!==JSON.stringify(keep.raw))loadSelected();}else{selectedDesign=null;currentRatings=null;$('#ratingResults').replaceChildren();$('#ratingBasis').textContent='';$('#ratingStatus').textContent='';$('#designFile').replaceChildren();$('#variantWrap').hidden=true;$('#loadedDesign').textContent=trText('No design selected','Tasarım seçilmedi');$('#projectTitle').textContent='TapLab';$('#applyRatings').disabled=true;if(scene&&automaticPlan){clearAutomatic();chooseTap('none');addUnconnectedBushings();updateCover();applyLabelMode();}if(groups.length===1){sel.value=groups[0];fillVariants();loadSelected();}}
+}
+function fillVariants(preferred){const matches=library.filter(x=>x.group===$('#designGroup').value),sel=$('#designFile');sel.replaceChildren();for(const e of matches)sel.add(new Option(e.name,e.name));if(matches.some(e=>e.name===preferred))sel.value=preferred;$('#variantWrap').hidden=matches.length<=1;}
+function loadSelected(){
+ const item=library.find(x=>x.name===$('#designFile').value&&x.group===$('#designGroup').value);if(!item)return;
+ const prev=selectedDesign,prevRatings=currentRatings;
+ try{
+  // Only seed voltage fields from the first selected design. Subsequent selections preserve user ratings.
+  if(!prev&&!ratingInputsEdited){if(Number(item.raw.voltage)>0)$('#ratedHV').value=Number(item.raw.voltage)/1000;if(Number(item.raw.lvRated)>0)$('#ratedLV').value=Number(item.raw.lvRated)/1000;}
+  const next=calculateRatings(ratingInputs(item.raw));currentRatings=next;
+  if(document.body.dataset.scene==='ready'){importDelta(structuredClone(item.raw),{replace:true});pendingSelection=false;applyLabelMode();setView('iso',false);}else{pendingSelection=true;}
+  selectedDesign=item;renderRatings();$('#applyRatings').disabled=false;$('#loadedDesign').textContent=item.group+' · '+item.name+(pendingSelection?trText(' · 3D pending',' · 3D bekleniyor'):'');$('#projectTitle').textContent=item.group;$('#ratingStatus').textContent='';
+ }catch(e){selectedDesign=prev;currentRatings=prevRatings;if(prev){$('#designGroup').value=prev.group;fillVariants(prev.name);}$('#loadedDesign').textContent=trText('Cannot load: ','Yüklenemedi: ')+e.message;$('#ratingStatus').textContent=e.message;}
+}
+// Explicit static manifest; no directory listing, build step or API.
+async function discoverDesigns(pageUrl=location.href,fetcher=fetch){
+ const dir=new URL('./',pageUrl);if(!['http:','https:'].includes(dir.protocol))throw Error('Open TapLab with Go Live or Vercel.');
+ const r=await fetcher(new URL('vector_group_list.json',dir).href,{cache:'no-store'});
+ if(!r.ok)throw Error('vector_group_list.json HTTP '+r.status+' — place the list beside TapLab.html.');
+ const groups=JSON.parse((await r.text()).replace(/^\uFEFF/,''));
+ if(!Array.isArray(groups)||groups.some(g=>typeof g!=='string'||!/^(?:D|YN?)(?:d|yn?)(?:[0-9]|1[01])$/.test(g)))throw Error('Invalid vector_group_list.json: expected an array of vector group names, e.g. ["Dyn11","YNd11"].');
+ const results=await Promise.all([...new Set(groups)].map(async group=>{
+  const name=group+'.json';try{
+   const response=await fetcher(new URL(name,dir).href,{cache:'no-store'});if(!response.ok)throw Error('HTTP '+response.status);
+   const body=await response.text();if(new TextEncoder().encode(body).length>2000000)throw Error('file exceeds 2 MB');
+   const raw=JSON.parse(body.replace(/^\uFEFF/,''));
+   const actual=validateLibraryDesign(raw);if(actual!==group)throw Error('Listed as '+group+' but actual vector group is '+actual);
+   return {name,raw};
+  }catch(e){return {name,error:e.message};}
+ }));
+ return {entries:results.filter(x=>!('error'in x)),errors:results.filter(x=>'error'in x)};
+}
+async function loadLibrary(){const epoch=++scanEpoch;$('#libraryStatus').textContent=trText('Loading vector group list…','Bağlantı grubu listesi yükleniyor…');try{const data=await discoverDesigns();if(epoch===scanEpoch)setLibrary(data.entries,data.errors);}catch(e){if(epoch===scanEpoch){$('#libraryStatus').textContent=trText('Cannot load design library. ','Tasarım kütüphanesi yüklenemedi. ')+e.message;}}}
+function setupWorkshop(){
+ $('#designGroup').onchange=()=>{if(!$('#designGroup').value){$('#designGroup').value=selectedDesign?.group||'';return;}fillVariants();loadSelected();};$('#designFile').onchange=loadSelected;$('#refreshLibrary').onclick=loadLibrary;
+ for(const id of ['ratedPower','ratedHV','ratedLV','tapDrop','hvUm','lvUm'])$('#'+id).addEventListener('input',()=>{ratingInputsEdited=true;});
+ $('#applyRatings').onclick=applyRatings;for(const id of ['ratedPower','ratedHV','ratedLV','tapDrop','hvUm','lvUm'])$('#'+id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();applyRatings();}});
+ $('#en').addEventListener('click',renderRatings);$('#tr').addEventListener('click',renderRatings);
+ loadLibrary();
+}
+
+setupTouchViewer();
+setupWorkshop();
+(async()=>{try{THREE=await import('three');({OrbitControls}=await import('three/addons/controls/OrbitControls.js'));init();if(pendingSelection){pendingSelection=false;loadSelected();}}catch(err){console.error('Three.js initialization failed',err);$('#loadTitle').textContent='Could not load Three.js';$('#loadMsg').textContent='Check your connection and open this file using a local web server. The 3D dependencies are loaded from a version-pinned CDN. '+err.message;document.body.dataset.scene='error';}})();
+</script></body></html>
